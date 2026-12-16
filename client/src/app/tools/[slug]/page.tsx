@@ -23,6 +23,12 @@ interface ToolPageProps {
   params: Promise<{ slug: string }>;
 }
 
+export function generateStaticParams() {
+  return TOOLS.filter((t) => t.available).map((tool) => ({
+    slug: tool.id,
+  }));
+}
+
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const { slug } = await params;
   const tool = TOOLS.find((t) => t.id === slug);
