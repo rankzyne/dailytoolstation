@@ -1,0 +1,35 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --color-primary: #315cff;
+  --color-secondary: #2563eb;
+  --color-accent-purple: #6548f5;
+  --color-heading: #0b1026;
+  --color-body: #475569;
+  --color-muted: #64748b;
+  --color-bg-main: #ffffff;
+  --color-bg-secondary: #f8fafc;
+  --color-bg-light-blue: #eff4ff;
+  --color-border: #e2e8f0;
+  --color-success: #16a34a;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+  background-color: var(--color-bg-main);
+  color: var(--color-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}

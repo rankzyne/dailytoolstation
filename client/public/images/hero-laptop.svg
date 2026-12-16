@@ -1,0 +1,93 @@
+<svg width="520" height="330" viewBox="0 0 520 330" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <radialGradient id="heroGlow" cx="52%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#DBEAFE" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#EDE9FE" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#EFF4FF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="screenGrad" x1="150" y1="54" x2="375" y2="215" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#EEF4FF"/>
+    </linearGradient>
+    <linearGradient id="laptopBase" x1="90" y1="224" x2="430" y2="248" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#CBD5E1"/>
+      <stop offset="50%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#94A3B8"/>
+    </linearGradient>
+    <linearGradient id="laptopLip" x1="90" y1="246" x2="430" y2="246" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#94A3B8"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+    <filter id="laptopShadow" x="-15%" y="-15%" width="130%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#1E293B" flood-opacity="0.14"/>
+    </filter>
+    <filter id="iconShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.16"/>
+    </filter>
+  </defs>
+
+  <!-- Soft blue & purple orbital glow -->
+  <circle cx="268" cy="162" r="152" fill="url(#heroGlow)"/>
+
+  <!-- Curved orbital rings -->
+  <ellipse cx="264" cy="164" rx="192" ry="68" transform="rotate(-11 264 164)" stroke="#BFDBFE" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+  <ellipse cx="264" cy="164" rx="158" ry="52" transform="rotate(8 264 164)" stroke="#DDD6FE" stroke-width="1.5" opacity="0.55"/>
+
+  <!-- 3D-perspective Laptop -->
+  <g filter="url(#laptopShadow)">
+    <!-- Lid / Bezel -->
+    <rect x="136" y="48" width="248" height="174" rx="14" fill="#0F172A"/>
+    <rect x="144" y="56" width="232" height="156" rx="8" fill="url(#screenGrad)"/>
+    <!-- Camera -->
+    <circle cx="260" cy="52" r="2" fill="#475569"/>
+
+    <!-- ToolNest Logo & UI bars on Screen -->
+    <g transform="translate(232, 82)">
+      <path d="M28 40L6 29L28 18L50 29L28 40Z" fill="#2548DB" opacity="0.85"/>
+      <path d="M28 31L6 20L28 9L50 20L28 31Z" fill="#315CFF" opacity="0.95"/>
+      <path d="M28 22L6 11L28 0L50 11L28 22Z" fill="#60A5FA"/>
+    </g>
+    <text x="260" y="156" text-anchor="middle" fill="#0B1026" font-family="system-ui, -apple-system, sans-serif" font-size="22" font-weight="800" letter-spacing="-0.5">ToolNest</text>
+    <rect x="212" y="168" width="96" height="6" rx="3" fill="#CBD5E1" opacity="0.7"/>
+    <rect x="230" y="180" width="60" height="5" rx="2.5" fill="#DBEAFE"/>
+
+    <!-- Metallic Base -->
+    <path d="M102 222H418L436 240C438 243 435 247 430 247H90C85 247 82 243 84 240L102 222Z" fill="url(#laptopBase)"/>
+    <path d="M84 244H436C435 247 432 249 428 249H92C88 249 85 247 84 244Z" fill="url(#laptopLip)"/>
+    <rect x="230" y="226" width="60" height="4" rx="2" fill="#94A3B8"/>
+  </g>
+
+  <!-- Floating Icon 1: PDF -->
+  <g transform="translate(74, 42) rotate(-10)" filter="url(#iconShadow)">
+    <rect width="54" height="54" rx="14" fill="#EF4444"/>
+    <text x="27" y="34" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="16" font-weight="800">PDF</text>
+  </g>
+
+  <!-- Floating Icon 2: Image -->
+  <g transform="translate(54, 152) rotate(8)" filter="url(#iconShadow)">
+    <rect width="54" height="54" rx="14" fill="#8B5CF6"/>
+    <rect x="12" y="14" width="30" height="24" rx="4" stroke="#FFFFFF" stroke-width="2.5" fill="none"/>
+    <circle cx="21" cy="22" r="3" fill="#FFFFFF"/>
+    <path d="M14 35L23 26L30 33L35 28L40 35" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Floating Icon 3: Code </> -->
+  <g transform="translate(402, 46) rotate(10)" filter="url(#iconShadow)">
+    <rect width="56" height="52" rx="14" fill="#3B82F6"/>
+    <path d="M21 20L14 26L21 32M35 20L42 26L35 32M30 18L26 34" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Floating Icon 4: Business Briefcase -->
+  <g transform="translate(418, 156) rotate(-8)" filter="url(#iconShadow)">
+    <rect width="52" height="52" rx="14" fill="#10B981"/>
+    <rect x="13" y="19" width="26" height="19" rx="3" stroke="#FFFFFF" stroke-width="2.4" fill="none"/>
+    <path d="M21 19V16C21 14.9 21.9 14 23 14H29C30.1 14 31 14.9 31 16V19" stroke="#FFFFFF" stroke-width="2.4"/>
+  </g>
+
+  <!-- Floating Icon 5: AI Sparkle -->
+  <g transform="translate(382, 236) rotate(6)" filter="url(#iconShadow)">
+    <rect width="46" height="46" rx="12" fill="#7C3AED"/>
+    <path d="M23 11L25.8 19.2L34 22L25.8 24.8L23 33L20.2 24.8L12 22L20.2 19.2L23 11Z" fill="#FFFFFF"/>
+  </g>
+</svg>
