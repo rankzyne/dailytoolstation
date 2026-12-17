@@ -22,6 +22,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: '/',
   },
+  verification: {
+    google: 'oT02rsSuI7QU7uxFZg9xdOD-Goo5H2qIa9yDI_JHPkY',
+  },
   openGraph: {
     title: `${SITE_NAME} – ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
