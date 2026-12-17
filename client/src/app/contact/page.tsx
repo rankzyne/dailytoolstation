@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: 'Contact Us | DailyToolStation',
   description:
     'Get in touch with the DailyToolStation (dailytoolstation.com) team for support, feedback, or inquiries.',
+  alternates: {
+    canonical: '/contact',
+  },
 };
 
 export default function ContactPage() {

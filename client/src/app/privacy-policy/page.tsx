@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: 'Privacy Policy | DailyToolStation',
   description:
     'Privacy Policy for DailyToolStation (dailytoolstation.com) explaining how we handle data, cookies, and Google AdSense.',
+  alternates: {
+    canonical: '/privacy-policy',
+  },
 };
 
 export default function PrivacyPolicyPage() {

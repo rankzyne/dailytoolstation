@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: 'Terms & Conditions | DailyToolStation',
   description:
     'Terms and Conditions for using DailyToolStation (dailytoolstation.com) free online tools.',
+  alternates: {
+    canonical: '/terms-and-conditions',
+  },
 };
 
 export default function TermsPage() {

@@ -115,8 +115,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-slate-200/80 pt-6 text-xs text-muted sm:flex-row dark:border-slate-800 dark:text-slate-500">
-          <p>&copy; {currentYear} ToolNest. All rights reserved.</p>
-          <p>Built for speed, simplicity, and privacy.</p>
+          <p>&copy; {currentYear} DailyToolStation. All rights reserved.</p>
+          <p>Developed by Vikas</p>
         </div>
       </div>
     </footer>

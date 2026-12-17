@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ArrowLeft, ShieldCheck } from 'lucide-react';
 import { TOOLS } from '@/data/tools';
+import { SITE_NAME, SITE_URL } from '@/config/site';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ImageCompressorTool } from '@/components/tools/ImageCompressorTool';
@@ -32,11 +33,28 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ToolPageProps): Promise<Metadata> {
   const { slug } = await params;
   const tool = TOOLS.find((t) => t.id === slug);
-  if (!tool) return { title: 'Tool Not Found – ToolNest' };
+  if (!tool) return { title: `Tool Not Found – ${SITE_NAME}` };
+
+  const canonicalPath = `/tools/${tool.id}`;
 
   return {
-    title: `${tool.name} – Free Online Tool | ToolNest`,
+    title: `${tool.name} – Free Online Tool | ${SITE_NAME}`,
     description: tool.description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: `${tool.name} – Free Online Tool | ${SITE_NAME}`,
+      description: tool.description,
+      url: `${SITE_URL}${canonicalPath}`,
+      siteName: SITE_NAME,
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `${tool.name} – Free Online Tool | ${SITE_NAME}`,
+      description: tool.description,
+    },
   };
 }
 

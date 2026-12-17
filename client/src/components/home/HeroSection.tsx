@@ -57,7 +57,7 @@ export function HeroSection() {
             <div className="relative w-full max-w-[480px]">
               <Image
                 src="/images/hero-laptop.svg"
-                alt="ToolNest online tools platform illustration on a laptop with floating PDF, Image, Code, Business, and AI icons"
+                alt="DailyToolStation online tools platform illustration on a laptop with floating PDF, Image, Code, Business, and AI icons"
                 width={520}
                 height={330}
                 priority

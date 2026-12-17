@@ -69,7 +69,7 @@ export function Header({ onFocusSearch, favoritesCount = 0 }: HeaderProps) {
         <Link
           href="/"
           className="group flex items-center focus:outline-none"
-          aria-label="ToolNest Home"
+          aria-label="DailyToolStation Home"
         >
           <Image
             src="/images/DailyToolStation Logo Banner.png"
@@ -116,10 +116,10 @@ export function Header({ onFocusSearch, favoritesCount = 0 }: HeaderProps) {
                 role="menu"
                 className="absolute left-0 mt-2 w-64 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-800 dark:bg-slate-900"
               >
-                {TOOL_CATEGORIES.map((cat) => (
-                  <a
+                {TOOL_CATEGORIES.filter((cat) => !cat.comingSoon).map((cat) => (
+                  <Link
                     key={cat.id}
-                    href={cat.href}
+                    href={`/categories/${cat.id}-tools`}
                     role="menuitem"
                     onClick={() => setDropdownOpen(false)}
                     className="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm transition-colors hover:bg-slate-50 dark:hover:bg-slate-800"
@@ -127,27 +127,22 @@ export function Header({ onFocusSearch, favoritesCount = 0 }: HeaderProps) {
                     <span className="font-medium text-heading dark:text-white">
                       {cat.name}
                     </span>
-                    {cat.comingSoon && (
-                      <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-muted dark:bg-slate-800 dark:text-slate-400">
-                        Soon
-                      </span>
-                    )}
-                  </a>
+                  </Link>
                 ))}
               </div>
             )}
           </div>
 
-          <a
-            href="#recently-used"
+          <Link
+            href="/recent"
             className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-body transition-colors hover:bg-slate-100 hover:text-heading dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <Clock className="h-4 w-4" />
             <span>Recent</span>
-          </a>
+          </Link>
 
-          <a
-            href="#featured-tools"
+          <Link
+            href="/favorites"
             className="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-sm font-medium text-body transition-colors hover:bg-slate-100 hover:text-heading dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
           >
             <Heart className="h-4 w-4" />
@@ -157,7 +152,7 @@ export function Header({ onFocusSearch, favoritesCount = 0 }: HeaderProps) {
                 {favoritesCount}
               </span>
             )}
-          </a>
+          </Link>
         </nav>
 
         {/* Right: Actions */}
@@ -180,13 +175,13 @@ export function Header({ onFocusSearch, favoritesCount = 0 }: HeaderProps) {
             {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
 
-          <a
-            href="#featured-tools"
+          <Link
+            href="/tools"
             className="hidden items-center gap-1.5 rounded-full bg-gradient-to-r from-[#2563EB] to-[#6D28FF] px-4 py-2 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md sm:inline-flex"
           >
             <LayoutGrid className="h-4 w-4" />
             <span>All Tools</span>
-          </a>
+          </Link>
 
           {/* Mobile Menu Toggle */}
           <button

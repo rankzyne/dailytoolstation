@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
+import { SITE_NAME, SITE_URL, SITE_TAGLINE, SITE_DESCRIPTION } from '@/config/site';
 import './globals.css';
 
 const inter = Inter({
@@ -14,29 +15,33 @@ const plusJakarta = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: 'ToolNest – All Your Everyday Tools. One Destination.',
-  description:
-    'All Your Everyday Tools. One Destination. Discover free online tools for PDF files, images, documents and everyday digital tasks.',
+  metadataBase: new URL(SITE_URL),
+  title: `${SITE_NAME} – ${SITE_TAGLINE}`,
+  description: SITE_DESCRIPTION,
   alternates: {
     canonical: '/',
   },
   openGraph: {
-    title: 'ToolNest – Free Online PDF, Image & Digital Tools',
-    description:
-      'Discover free online tools for PDF files, images, documents and everyday digital tasks. Fast, simple and easy to use.',
-    url: siteUrl,
-    siteName: 'ToolNest',
+    title: `${SITE_NAME} – ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    url: SITE_URL,
+    siteName: SITE_NAME,
     type: 'website',
+    images: [
+      {
+        url: '/images/DailyToolStation Logo Banner.png',
+        width: 1200,
+        height: 630,
+        alt: `${SITE_NAME} – ${SITE_TAGLINE}`,
+      },
+    ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'ToolNest – Free Online PDF, Image & Digital Tools',
-    description:
-      'Discover free online tools for PDF files, images, documents and everyday digital tasks. Fast, simple and easy to use.',
+    title: `${SITE_NAME} – ${SITE_TAGLINE}`,
+    description: SITE_DESCRIPTION,
+    images: ['/images/DailyToolStation Logo Banner.png'],
   },
 };
 

@@ -47,7 +47,7 @@ export function Benefits() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-2xl text-center">
           <h2 className="font-heading text-2xl font-bold text-heading sm:text-3xl dark:text-white">
-            Why Choose ToolNest?
+            Why Choose DailyToolStation?
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base dark:text-slate-400">
             Built for speed, clarity, and everyday productivity.

@@ -5,29 +5,24 @@ import { ChevronDown } from 'lucide-react';
 
 const FAQS = [
   {
-    question: 'Is ToolNest free to use?',
+    question: 'Is DailyToolStation free to use?',
     answer:
-      'Yes. ToolNest is designed to provide free core online tools for everyday PDF, image, and business tasks without requiring a paid subscription.',
+      'Yes. DailyToolStation is designed to provide free core online tools for everyday PDF, image, and business tasks without requiring a paid subscription.',
   },
   {
     question: 'Do I need to create an account or sign up?',
     answer:
-      'No. You can use ToolNest without compulsory registration. Your favorites and recently used tools are saved locally in your browser.',
+      'No. You can use DailyToolStation without compulsory registration. Your favorites and recently used tools are saved locally in your browser.',
   },
   {
-    question: 'How does ToolNest handle my privacy?',
+    question: 'How does DailyToolStation handle my privacy?',
     answer:
-      'ToolNest is built with a privacy-focused approach. We do not store your uploaded files, images, or PDFs in our database.',
+      'DailyToolStation is built with a privacy-focused approach. All 12 core tools run directly in your browser without uploading your files to our servers.',
   },
   {
-    question: 'When will all the tools be available?',
+    question: 'Can I use DailyToolStation on my mobile phone?',
     answer:
-      'We are rolling out ToolNest in phases. Phase 1 establishes the platform architecture and homepage. Individual PDF, Image, Business, Developer, and AI tools will be released in upcoming phases.',
-  },
-  {
-    question: 'Can I use ToolNest on my mobile phone?',
-    answer:
-      'Yes. ToolNest is fully responsive and works smoothly on mobile phones, tablets, laptops, and desktop monitors.',
+      'Yes. DailyToolStation is fully responsive and works smoothly on mobile phones, tablets, laptops, and desktop monitors.',
   },
 ];
 
@@ -45,7 +40,7 @@ export function FAQSection() {
             Frequently Asked Questions
           </h2>
           <p className="mt-2 text-sm text-muted sm:text-base dark:text-slate-400">
-            Everything you need to know about ToolNest.
+            Everything you need to know about DailyToolStation.
           </p>
         </div>
 

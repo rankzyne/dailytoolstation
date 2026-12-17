@@ -7,6 +7,9 @@ export const metadata: Metadata = {
   title: 'About Us | DailyToolStation',
   description:
     'Learn about DailyToolStation (dailytoolstation.com) – All Your Everyday Tools. One Destination.',
+  alternates: {
+    canonical: '/about',
+  },
 };
 
 export default function AboutPage() {
