@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Script from 'next/script';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { SITE_NAME, SITE_URL, SITE_TAGLINE, SITE_DESCRIPTION } from '@/config/site';
 import './globals.css';
@@ -59,7 +60,20 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
-      <body className={`${inter.className} min-h-screen font-sans antialiased`}>{children}</body>
+      <body className={`${inter.className} min-h-screen font-sans antialiased`}>
+        <Script
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-MJJX82TW"
+          strategy="afterInteractive"
+        />
+        <Script id="gtm-init" strategy="afterInteractive">
+          {`
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+          `}
+        </Script>
+        {children}
+      </body>
     </html>
   );
 }
