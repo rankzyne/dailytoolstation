@@ -25,6 +25,10 @@ export const metadata: Metadata = {
   verification: {
     google: 'oT02rsSuI7QU7uxFZg9xdOD-Goo5H2qIa9yDI_JHPkY',
   },
+  icons: {
+    icon: '/images/fab icon.png',
+    apple: '/images/fab icon.png',
+  },
   openGraph: {
     title: `${SITE_NAME} – ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
