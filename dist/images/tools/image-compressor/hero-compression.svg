@@ -1,0 +1,26 @@
+<svg width="540" height="360" viewBox="0 0 540 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="540" height="360" rx="24" fill="#EFF4FF"/>
+  <!-- Left Card: Original -->
+  <rect x="28" y="42" width="224" height="276" rx="16" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+  <rect x="44" y="58" width="192" height="156" rx="10" fill="#DBEAFE"/>
+  <circle cx="102" cy="112" r="22" fill="#60A5FA"/>
+  <path d="M52 198L108 142L152 184L184 154L228 198H52Z" fill="#2563EB" opacity="0.85"/>
+  <text x="44" y="242" fill="#64748B" font-family="system-ui, sans-serif" font-size="12" font-weight="600">ORIGINAL PHOTO</text>
+  <text x="44" y="268" fill="#0F172A" font-family="system-ui, sans-serif" font-size="22" font-weight="800">2.4 MB</text>
+  <rect x="44" y="284" width="96" height="20" rx="10" fill="#F1F5F9"/>
+  <text x="92" y="298" text-anchor="middle" fill="#475569" font-family="system-ui, sans-serif" font-size="11" font-weight="600">3840 × 2560</text>
+
+  <!-- Center Arrow Badge -->
+  <circle cx="270" cy="180" r="24" fill="#2563EB"/>
+  <path d="M262 180H278M278 180L272 174M278 180L272 186" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Right Card: Compressed -->
+  <rect x="288" y="42" width="224" height="276" rx="16" fill="#FFFFFF" stroke="#2563EB" stroke-width="2"/>
+  <rect x="304" y="58" width="192" height="156" rx="10" fill="#DBEAFE"/>
+  <circle cx="362" cy="112" r="22" fill="#60A5FA"/>
+  <path d="M312 198L368 142L412 184L444 154L488 198H312Z" fill="#2563EB" opacity="0.85"/>
+  <text x="304" y="242" fill="#2563EB" font-family="system-ui, sans-serif" font-size="12" font-weight="700">COMPRESSED</text>
+  <text x="304" y="268" fill="#16A34A" font-family="system-ui, sans-serif" font-size="22" font-weight="800">184 KB</text>
+  <rect x="304" y="284" width="76" height="20" rx="10" fill="#DCFCE7"/>
+  <text x="342" y="298" text-anchor="middle" fill="#15803D" font-family="system-ui, sans-serif" font-size="11" font-weight="700">-92% Smaller</text>
+</svg>

@@ -8,6 +8,7 @@ import { SITE_NAME, SITE_URL } from '@/config/site';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ImageCompressorTool } from '@/components/tools/ImageCompressorTool';
+import { ImageCompressorLanding } from '@/components/tools/ImageCompressorLanding';
 import { ImageResizerTool } from '@/components/tools/ImageResizerTool';
 import { ImageConverterTool } from '@/components/tools/ImageConverterTool';
 import { QrCodeGeneratorTool } from '@/components/tools/QrCodeGeneratorTool';
@@ -194,7 +195,9 @@ export default async function ToolPage({ params }: ToolPageProps) {
             </div>
           </div>
 
-          <div className="mt-8">{toolComponent}</div>
+          <div className="mt-8">
+            {slug === 'image-compressor' ? <ImageCompressorLanding /> : toolComponent}
+          </div>
 
           {/* Rich SEO Content & FAQs */}
           <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
