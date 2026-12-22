@@ -98,16 +98,60 @@ export default async function ToolPage({ params }: ToolPageProps) {
   }
 
   const toolComponent = renderToolComponent(slug);
+  const relatedTools = TOOLS.filter(
+    (t) => t.available && t.id !== tool.id && t.category === tool.category
+  ).slice(0, 3);
+
+  const webAppSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: `${tool.name} – ${SITE_NAME}`,
+    url: `${SITE_URL}/tools/${tool.id}`,
+    description: tool.description,
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+  };
+
+  const breadcrumbSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+      { '@type': 'ListItem', position: 2, name: 'All Tools', item: `${SITE_URL}/tools` },
+      { '@type': 'ListItem', position: 3, name: tool.name, item: `${SITE_URL}/tools/${tool.id}` },
+    ],
+  };
 
   return (
     <div className="flex min-h-screen flex-col bg-white text-body dark:bg-slate-950 dark:text-slate-300">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppSchema) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbSchema) }}
+      />
       <Header />
 
       <main className="flex-1 py-8 sm:py-10">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-muted">
+            <Link href="/" className="hover:text-primary">Home</Link>
+            <span>/</span>
+            <Link href="/tools" className="hover:text-primary">All Tools</Link>
+            <span>/</span>
+            <span className="text-[#0F172A] dark:text-white">{tool.name}</span>
+          </nav>
+
           <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover dark:text-blue-400"
+            href="/tools"
+            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover dark:text-blue-400"
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to All Tools</span>
@@ -133,6 +177,55 @@ export default async function ToolPage({ params }: ToolPageProps) {
           </div>
 
           <div className="mt-8">{toolComponent}</div>
+
+          {/* Rich SEO Content & FAQs */}
+          <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
+            <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div>
+                <h2 className="font-heading text-xl font-bold text-[#0F172A] dark:text-white">
+                  How to Use {tool.name}
+                </h2>
+                <ol className="mt-3 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-body dark:text-slate-300">
+                  <li>Upload your file or enter your details in the workspace above.</li>
+                  <li>Adjust any available settings such as dimensions, quality, or format.</li>
+                  <li>Preview the result and click Download to save it directly to your device.</li>
+                </ol>
+              </div>
+
+              <div>
+                <h2 className="font-heading text-xl font-bold text-[#0F172A] dark:text-white">
+                  Privacy &amp; Key Benefits
+                </h2>
+                <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-relaxed text-body dark:text-slate-300">
+                  <li>Runs 100% locally in your browser—your files are never uploaded to our servers.</li>
+                  <li>Free to use with no compulsory registration or watermarks.</li>
+                  <li>Works smoothly on desktop, tablet, and mobile browsers.</li>
+                </ul>
+              </div>
+            </div>
+
+            {relatedTools.length > 0 && (
+              <div>
+                <h2 className="font-heading text-xl font-bold text-[#0F172A] dark:text-white">
+                  Related {tool.categoryLabel}
+                </h2>
+                <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                  {relatedTools.map((rel) => (
+                    <Link
+                      key={rel.id}
+                      href={`/tools/${rel.id}`}
+                      className="rounded-xl border border-slate-200 p-4 transition-colors hover:border-primary/40 hover:bg-surface-blue/40 dark:border-slate-800 dark:hover:bg-slate-900"
+                    >
+                      <h3 className="font-heading text-sm font-bold text-[#0F172A] dark:text-white">
+                        {rel.name}
+                      </h3>
+                      <p className="mt-1 text-xs text-muted">{rel.description}</p>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </section>
         </div>
       </main>
 

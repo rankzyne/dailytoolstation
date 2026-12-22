@@ -110,6 +110,16 @@ export function Footer() {
                   Terms &amp; Conditions
                 </Link>
               </li>
+              <li>
+                <Link href="/disclaimer" className="transition-colors hover:text-primary">
+                  Disclaimer
+                </Link>
+              </li>
+              <li>
+                <Link href="/cookie-policy" className="transition-colors hover:text-primary">
+                  Cookie Policy
+                </Link>
+              </li>
             </ul>
           </div>
         </div>
