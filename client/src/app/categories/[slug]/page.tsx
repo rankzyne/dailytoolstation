@@ -16,6 +16,8 @@ const SLUG_TO_ID: Record<string, string> = {
   'pdf-tools': 'pdf',
   'image-tools': 'image',
   'business-tools': 'business',
+  'calculators': 'calculators',
+  'developer-tools': 'developer',
 };
 
 export function generateStaticParams() {

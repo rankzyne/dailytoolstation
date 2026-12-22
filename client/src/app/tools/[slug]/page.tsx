@@ -19,6 +19,12 @@ import { PdfToImageTool } from '@/components/tools/PdfToImageTool';
 import { PassportPhotoMakerTool } from '@/components/tools/PassportPhotoMakerTool';
 import { ResumeBuilderTool } from '@/components/tools/ResumeBuilderTool';
 import { SignatureResizerTool } from '@/components/tools/SignatureResizerTool';
+import { SplitPdfTool } from '@/components/tools/SplitPdfTool';
+import { AgeCalculatorTool } from '@/components/tools/AgeCalculatorTool';
+import { EmiCalculatorTool } from '@/components/tools/EmiCalculatorTool';
+import { GstCalculatorTool } from '@/components/tools/GstCalculatorTool';
+import { JsonFormatterTool } from '@/components/tools/JsonFormatterTool';
+import { WordCounterTool } from '@/components/tools/WordCounterTool';
 
 interface ToolPageProps {
   params: Promise<{ slug: string }>;
@@ -84,6 +90,18 @@ function renderToolComponent(slug: string) {
       return <ResumeBuilderTool />;
     case 'signature-resizer':
       return <SignatureResizerTool />;
+    case 'split-pdf':
+      return <SplitPdfTool />;
+    case 'age-calculator':
+      return <AgeCalculatorTool />;
+    case 'emi-calculator':
+      return <EmiCalculatorTool />;
+    case 'gst-calculator':
+      return <GstCalculatorTool />;
+    case 'json-formatter':
+      return <JsonFormatterTool />;
+    case 'word-counter':
+      return <WordCounterTool />;
     default:
       return null;
   }

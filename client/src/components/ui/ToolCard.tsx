@@ -16,6 +16,12 @@ import {
   FileText,
   RefreshCw,
   PenTool,
+  Scissors,
+  Calendar,
+  Calculator,
+  Percent,
+  Braces,
+  AlignLeft,
 } from 'lucide-react';
 import { ToolItem } from '@/types/tool';
 
@@ -32,6 +38,12 @@ const ICON_MAP = {
   FileText,
   RefreshCw,
   PenTool,
+  Scissors,
+  Calendar,
+  Calculator,
+  Percent,
+  Braces,
+  AlignLeft,
 };
 
 interface ToolCardProps {

@@ -6,6 +6,7 @@ import {
   Code2,
   Sparkles,
   ChevronRight,
+  Calculator,
 } from 'lucide-react';
 import { ToolCategory } from '@/types/tool';
 
@@ -14,6 +15,7 @@ const CATEGORY_ICONS = {
   image: ImageIcon,
   business: Briefcase,
   developer: Code2,
+  calculators: Calculator,
   ai: Sparkles,
 };
 

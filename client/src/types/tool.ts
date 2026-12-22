@@ -2,6 +2,7 @@ export type ToolCategoryId =
   | 'pdf'
   | 'image'
   | 'business'
+  | 'calculators'
   | 'developer'
   | 'ai';
 
@@ -36,7 +37,13 @@ export interface ToolItem {
     | 'QrCode'
     | 'FileText'
     | 'RefreshCw'
-    | 'PenTool';
+    | 'PenTool'
+    | 'Scissors'
+    | 'Calendar'
+    | 'Calculator'
+    | 'Percent'
+    | 'Braces'
+    | 'AlignLeft';
   iconColorClass: string;
   iconBgClass: string;
   featured: boolean;
