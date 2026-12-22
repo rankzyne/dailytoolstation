@@ -55,7 +55,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakarta.variable}`} suppressHydrationWarning>
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className={`${inter.className} min-h-screen font-sans antialiased`}>{children}</body>
     </html>
   );
 }
