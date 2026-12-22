@@ -1,105 +1,158 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { Upload, Download, Lock, Unlock, RotateCcw } from 'lucide-react';
+import JSZip from 'jszip';
+import { Upload, Download, Lock, Unlock, RotateCcw, RotateCw, FlipHorizontal, Archive } from 'lucide-react';
 
 const PRESETS = [
-  { label: 'Instagram Square', w: 1080, h: 1080 },
+  { label: 'Instagram Post', w: 1080, h: 1080 },
+  { label: 'Instagram Story', w: 1080, h: 1920 },
   { label: 'YouTube Thumbnail', w: 1280, h: 720 },
-  { label: 'Full HD', w: 1920, h: 1080 },
-  { label: 'Passport (2x2 in)', w: 600, h: 600 },
+  { label: 'LinkedIn Post', w: 1200, h: 627 },
+  { label: 'X / Twitter Post', w: 1200, h: 675 },
+  { label: 'Passport (2×2 in)', w: 600, h: 600 },
 ];
 
 export function ImageResizerTool() {
-  const [file, setFile] = useState<File | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
   const [imgEl, setImgEl] = useState<HTMLImageElement | null>(null);
-  const [width, setWidth] = useState<number>(0);
-  const [height, setHeight] = useState<number>(0);
+  const [width, setWidth] = useState<number>(1080);
+  const [height, setHeight] = useState<number>(1080);
   const [lockAspect, setLockAspect] = useState<boolean>(true);
   const [aspectRatio, setAspectRatio] = useState<number>(1);
+  const [rotation, setRotation] = useState<number>(0);
+  const [flipH, setFlipH] = useState<boolean>(false);
+  const [format, setFormat] = useState<'image/png' | 'image/jpeg' | 'image/webp'>('image/png');
   const [resizedUrl, setResizedUrl] = useState<string>('');
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const renderResized = (image: HTMLImageElement, w: number, h: number) => {
-    if (w <= 0 || h <= 0) return;
-    const canvas = document.createElement('canvas');
-    canvas.width = w;
-    canvas.height = h;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-    ctx.imageSmoothingEnabled = true;
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, 0, 0, w, h);
-    canvas.toBlob((blob) => {
+  const renderToBlob = (
+    image: HTMLImageElement,
+    w: number,
+    h: number,
+    rot: number,
+    flip: boolean,
+    fmt: 'image/png' | 'image/jpeg' | 'image/webp'
+  ): Promise<Blob | null> => {
+    return new Promise((resolve) => {
+      if (w <= 0 || h <= 0) return resolve(null);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return resolve(null);
+
+      if (fmt === 'image/jpeg') {
+        ctx.fillStyle = '#FFFFFF';
+        ctx.fillRect(0, 0, w, h);
+      }
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.save();
+      ctx.translate(w / 2, h / 2);
+      ctx.rotate((rot * Math.PI) / 180);
+      ctx.scale(flip ? -1 : 1, 1);
+      ctx.drawImage(image, -w / 2, -h / 2, w, h);
+      ctx.restore();
+
+      canvas.toBlob(resolve, fmt, 0.92);
+    });
+  };
+
+  const updatePreview = (
+    image: HTMLImageElement,
+    w: number,
+    h: number,
+    rot: number,
+    flip: boolean,
+    fmt: 'image/png' | 'image/jpeg' | 'image/webp'
+  ) => {
+    if (debounceRef.current) clearTimeout(debounceRef.current);
+    debounceRef.current = setTimeout(async () => {
+      const blob = await renderToBlob(image, w, h, rot, flip, fmt);
       if (blob) {
         setResizedUrl((prev) => {
           if (prev) URL.revokeObjectURL(prev);
           return URL.createObjectURL(blob);
         });
       }
-    }, 'image/png');
+    }, 120);
   };
 
-  const scheduleResize = (image: HTMLImageElement, w: number, h: number) => {
-    if (debounceRef.current) clearTimeout(debounceRef.current);
-    debounceRef.current = setTimeout(() => {
-      renderResized(image, w, h);
-    }, 150);
-  };
+  const handleFiles = (fileList: FileList | null) => {
+    if (!fileList) return;
+    const valid = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
+    if (valid.length === 0) return;
+    setFiles(valid);
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = e.target.files?.[0];
-    if (!selected) return;
-    setFile(selected);
-    const objectUrl = URL.createObjectURL(selected);
+    const objUrl = URL.createObjectURL(valid[0]);
     const img = new window.Image();
     img.onload = () => {
       setImgEl(img);
       setWidth(img.width);
       setHeight(img.height);
       setAspectRatio(img.width / img.height);
-      renderResized(img, img.width, img.height);
-      URL.revokeObjectURL(objectUrl);
+      updatePreview(img, img.width, img.height, rotation, flipH, format);
+      URL.revokeObjectURL(objUrl);
     };
-    img.src = objectUrl;
+    img.src = objUrl;
   };
 
-  const handleWidthChange = (newW: number) => {
-    setWidth(newW);
-    const newH = lockAspect ? Math.round(newW / aspectRatio) : height;
-    if (lockAspect) setHeight(newH);
-    if (imgEl) scheduleResize(imgEl, newW, newH);
+  const handleBatchZip = async () => {
+    const zip = new JSZip();
+    const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
+    for (const f of files) {
+      const objUrl = URL.createObjectURL(f);
+      const img = await new Promise<HTMLImageElement>((res) => {
+        const i = new window.Image();
+        i.onload = () => res(i);
+        i.src = objUrl;
+      });
+      URL.revokeObjectURL(objUrl);
+      const blob = await renderToBlob(img, width, height, rotation, flipH, format);
+      if (blob) {
+        zip.file(`resized-${width}x${height}-${f.name.replace(/\.[^.]+$/, '')}.${ext}`, blob);
+      }
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dailytoolstation-resized-${width}x${height}.zip`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  const handleHeightChange = (newH: number) => {
-    setHeight(newH);
-    const newW = lockAspect ? Math.round(newH * aspectRatio) : width;
-    if (lockAspect) setWidth(newW);
-    if (imgEl) scheduleResize(imgEl, newW, newH);
-  };
+  const ext = format === 'image/jpeg' ? 'jpg' : format === 'image/webp' ? 'webp' : 'png';
 
   return (
     <div className="space-y-6">
-      {!file ? (
+      {files.length === 0 ? (
         <div
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            handleFiles(e.dataTransfer.files);
+          }}
           onClick={() => fileInputRef.current?.click()}
           className="flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/70 px-6 py-14 text-center transition-colors hover:border-primary hover:bg-surface-blue/40 dark:border-slate-700 dark:bg-slate-900/50"
         >
           <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-100 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400">
             <Upload className="h-7 w-7" />
           </div>
-          <p className="font-heading text-lg font-bold text-heading dark:text-white">
-            Select an image to resize
+          <p className="font-heading text-lg font-bold text-[#0F172A] dark:text-white">
+            Drag &amp; drop single or multiple images to resize
           </p>
           <p className="mt-1 text-sm text-muted">
-            Supports JPG, PNG, WebP &middot; Exact pixel dimensions
+            Social media presets, rotation, flip, and batch ZIP export
           </p>
           <input
             ref={fileInputRef}
             type="file"
             accept="image/*"
-            onChange={handleFileChange}
+            multiple
+            onChange={(e) => handleFiles(e.target.files)}
             className="hidden"
           />
         </div>
@@ -107,16 +160,16 @@ export function ImageResizerTool() {
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 lg:col-span-5 dark:border-slate-800 dark:bg-slate-900">
             <div className="flex items-center justify-between">
-              <h3 className="font-heading text-base font-bold text-heading dark:text-white">
-                Dimensions (px)
+              <h3 className="font-heading text-base font-bold text-[#0F172A] dark:text-white">
+                Resize Settings ({files.length} {files.length === 1 ? 'file' : 'files'})
               </h3>
               <button
                 type="button"
                 onClick={() => {
-                  setFile(null);
+                  setFiles([]);
                   setResizedUrl('');
                 }}
-                className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-heading dark:hover:text-white"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted hover:text-heading"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
@@ -131,8 +184,14 @@ export function ImageResizerTool() {
                   min={1}
                   max={10000}
                   value={width}
-                  onChange={(e) => handleWidthChange(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-heading focus:border-primary focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  onChange={(e) => {
+                    const w = Number(e.target.value);
+                    setWidth(w);
+                    const h = lockAspect ? Math.round(w / aspectRatio) : height;
+                    if (lockAspect) setHeight(h);
+                    if (imgEl) updatePreview(imgEl, w, h, rotation, flipH, format);
+                  }}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold"
                 />
               </div>
               <div>
@@ -142,24 +201,56 @@ export function ImageResizerTool() {
                   min={1}
                   max={10000}
                   value={height}
-                  onChange={(e) => handleHeightChange(Number(e.target.value))}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-heading focus:border-primary focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                  onChange={(e) => {
+                    const h = Number(e.target.value);
+                    setHeight(h);
+                    const w = lockAspect ? Math.round(h * aspectRatio) : width;
+                    if (lockAspect) setWidth(w);
+                    if (imgEl) updatePreview(imgEl, w, h, rotation, flipH, format);
+                  }}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold"
                 />
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={() => setLockAspect((prev) => !prev)}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-body hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
-            >
-              {lockAspect ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
-              <span>{lockAspect ? 'Aspect Ratio Locked' : 'Aspect Ratio Unlocked'}</span>
-            </button>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() => setLockAspect((prev) => !prev)}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold"
+              >
+                {lockAspect ? <Lock className="h-3.5 w-3.5 text-primary" /> : <Unlock className="h-3.5 w-3.5" />}
+                <span>{lockAspect ? 'Locked' : 'Unlocked'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const rot = (rotation + 90) % 360;
+                  setRotation(rot);
+                  if (imgEl) updatePreview(imgEl, width, height, rot, flipH, format);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold"
+              >
+                <RotateCw className="h-3.5 w-3.5" />
+                <span>Rotate 90°</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const f = !flipH;
+                  setFlipH(f);
+                  if (imgEl) updatePreview(imgEl, width, height, rotation, f, format);
+                }}
+                className="inline-flex items-center gap-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs font-semibold"
+              >
+                <FlipHorizontal className="h-3.5 w-3.5" />
+                <span>Flip</span>
+              </button>
+            </div>
 
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-muted">
-                Quick Presets
+              <p className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-muted">
+                Social &amp; Document Presets
               </p>
               <div className="grid grid-cols-2 gap-2">
                 {PRESETS.map((preset) => (
@@ -170,11 +261,11 @@ export function ImageResizerTool() {
                       setLockAspect(false);
                       setWidth(preset.w);
                       setHeight(preset.h);
-                      if (imgEl) renderResized(imgEl, preset.w, preset.h);
+                      if (imgEl) updatePreview(imgEl, preset.w, preset.h, rotation, flipH, format);
                     }}
-                    className="rounded-xl border border-slate-200 px-3 py-2 text-left text-xs transition-colors hover:border-primary/40 hover:bg-surface-blue/50 dark:border-slate-700 dark:hover:bg-slate-800"
+                    className="rounded-xl border border-slate-200 px-3 py-2 text-left text-xs hover:border-primary/40 hover:bg-surface-blue/50"
                   >
-                    <p className="font-semibold text-heading dark:text-white">{preset.label}</p>
+                    <p className="font-semibold text-[#0F172A] dark:text-white">{preset.label}</p>
                     <p className="text-[11px] text-muted">
                       {preset.w} &times; {preset.h}
                     </p>
@@ -183,15 +274,44 @@ export function ImageResizerTool() {
               </div>
             </div>
 
-            {resizedUrl && (
-              <a
-                href={resizedUrl}
-                download={`resized-${width}x${height}-${file.name.replace(/\.[^.]+$/, '')}.png`}
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-hover"
+            <div className="grid grid-cols-3 gap-2">
+              {(['image/png', 'image/jpeg', 'image/webp'] as const).map((fmt) => (
+                <button
+                  key={fmt}
+                  type="button"
+                  onClick={() => {
+                    setFormat(fmt);
+                    if (imgEl) updatePreview(imgEl, width, height, rotation, flipH, fmt);
+                  }}
+                  className={`rounded-xl border py-1.5 text-xs font-semibold ${
+                    format === fmt ? 'border-primary bg-surface-blue text-primary' : 'border-slate-200'
+                  }`}
+                >
+                  {fmt === 'image/png' ? 'PNG' : fmt === 'image/jpeg' ? 'JPG' : 'WebP'}
+                </button>
+              ))}
+            </div>
+
+            {files.length > 1 ? (
+              <button
+                type="button"
+                onClick={handleBatchZip}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary-hover"
               >
-                <Download className="h-4 w-4" />
-                <span>Download Resized Image</span>
-              </a>
+                <Archive className="h-4 w-4" />
+                <span>Download All ({files.length}) as ZIP</span>
+              </button>
+            ) : (
+              resizedUrl && (
+                <a
+                  href={resizedUrl}
+                  download={`resized-${width}x${height}-${files[0].name.replace(/\.[^.]+$/, '')}.${ext}`}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-5 py-3 text-sm font-bold text-white hover:bg-primary-hover"
+                >
+                  <Download className="h-4 w-4" />
+                  <span>Download Resized Image</span>
+                </a>
+              )
             )}
           </div>
 
@@ -201,7 +321,7 @@ export function ImageResizerTool() {
               <img
                 src={resizedUrl}
                 alt="Resized preview"
-                className="max-h-[360px] rounded-xl object-contain shadow-sm"
+                className="max-h-[380px] rounded-xl object-contain shadow-sm"
               />
             )}
           </div>
