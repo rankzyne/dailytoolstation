@@ -1,126 +1,53 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
+import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
   CheckCircle2,
   ShieldCheck,
-  Zap,
   UserCheck,
   ChevronDown,
+  Upload,
   ArrowRight,
-  Globe,
-  Share2,
-  FileCheck2,
-  Mail,
-  ShoppingBag,
-  Lock,
+  Zap,
+  CloudUpload,
+  Gauge,
+  Layers,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { ImageCompressorTool } from '@/components/tools/ImageCompressorTool';
 
-const TRUST_BADGES = [
-  { label: '100% Free', icon: CheckCircle2 },
-  { label: 'No Sign-up Required', icon: UserCheck },
-  { label: 'Secure Browser-Side Processing', icon: ShieldCheck },
-  { label: 'High-Quality Results', icon: Zap },
-];
-
 const STEPS = [
   {
-    step: 'Step 1',
+    step: '1',
     title: 'Upload Your Images',
-    description:
-      'Drag and drop one or multiple JPG, PNG, or WebP images into the upload area above.',
-    image: '/images/tools/image-compressor/upload-image.svg',
-    alt: 'Upload images into DailyToolStation drag-and-drop interface',
+    image: '/images/tools/image-compressor/hero-coastal.jpg',
   },
   {
-    step: 'Step 2',
+    step: '2',
     title: 'Adjust Compression',
-    description:
-      'Use the quality slider or choose a target KB size like 50KB or 100KB with live preview.',
-    image: '/images/tools/image-compressor/adjust-compression.svg',
-    alt: 'Adjust image compression quality slider and target KB presets',
+    image: '/images/tools/image-compressor/quality-macro.jpg',
   },
   {
-    step: 'Step 3',
-    title: 'Download Your Images',
-    description:
-      'Download individual compressed images or grab everything at once in a single ZIP file.',
-    image: '/images/tools/image-compressor/download-image.svg',
-    alt: 'Download compressed image or ZIP archive',
-  },
-];
-
-const USE_CASES = [
-  {
-    title: 'Website Optimization',
-    desc: 'Speed up page loads and improve Core Web Vitals (LCP) with smaller hero and blog images.',
-    icon: Globe,
-  },
-  {
-    title: 'Social Media Posts',
-    desc: 'Keep photos crisp while avoiding heavy platform re-compression on Instagram, X, and LinkedIn.',
-    icon: Share2,
-  },
-  {
-    title: 'Online Application Forms',
-    desc: 'Meet strict 20KB, 50KB, or 100KB upload limits for government, exam, and visa portals.',
-    icon: FileCheck2,
-  },
-  {
-    title: 'Email Attachments',
-    desc: 'Send high-resolution photos over email without hitting attachment size limits.',
-    icon: Mail,
-  },
-  {
-    title: 'E-Commerce Product Photos',
-    desc: 'Showcase sharp product galleries that load instantly on mobile shopping connections.',
-    icon: ShoppingBag,
-  },
-];
-
-const RELATED_TOOLS = [
-  {
-    id: 'image-resizer',
-    name: 'Image Resizer',
-    desc: 'Resize images by exact pixels, social presets, rotation, and flip.',
-  },
-  {
-    id: 'background-remover',
-    name: 'AI Background Remover',
-    desc: 'Remove image backgrounds automatically with browser-side AI.',
-  },
-  {
-    id: 'image-converter',
-    name: 'Image Converter',
-    desc: 'Batch convert between JPG, PNG, and WebP formats.',
-  },
-  {
-    id: 'passport-photo-maker',
-    name: 'Passport Photo Maker',
-    desc: 'Create compliant passport and visa photos with custom backgrounds.',
-  },
-  {
-    id: 'signature-resizer',
-    name: 'Signature Resizer',
-    desc: 'Resize and clean digital signatures for exam and job forms.',
+    step: '3',
+    title: 'Download Images',
+    image: '/images/tools/image-compressor/ecommerce-product.jpg',
   },
 ];
 
 const FAQS = [
   {
     q: 'What is an image compressor?',
-    a: 'An image compressor reduces the file size of a photograph or graphic by optimizing how color and detail data are stored, making it faster to upload, share, and load on websites.',
+    a: 'An image compressor reduces the file size of a photograph or graphic by optimizing how color and detail data are stored, making it faster to upload and share.',
   },
   {
     q: 'How can I compress an image to 100KB?',
-    a: 'Upload your image above, switch to Target Size (KB) mode, click the 100KB preset, and our iterative compression algorithm will automatically find the highest quality that fits under 100KB.',
+    a: 'Upload your image, switch to Target Size (KB) mode, and click the 100KB preset. The tool automatically finds the best quality that fits under 100KB.',
   },
   {
     q: 'Does image compression reduce quality?',
-    a: 'Moderate compression (70%–85% quality) removes redundant data that is nearly invisible to the human eye, keeping your image sharp while cutting file size dramatically.',
+    a: 'Moderate compression (70%–85% quality) removes redundant data that is nearly invisible to the human eye, keeping your image sharp.',
   },
   {
     q: 'Which image formats are supported?',
@@ -128,262 +55,285 @@ const FAQS = [
   },
   {
     q: 'Can I compress multiple images at once?',
-    a: 'Yes. Drag and drop multiple images together to compress them in a batch, then download each file individually or all of them together as a ZIP archive.',
-  },
-  {
-    q: 'Is the image compressor free?',
-    a: 'Yes, it is 100% free with no sign-up required and no watermarks.',
+    a: 'Yes. Select or drag multiple images together, then download them individually or as a single ZIP archive.',
   },
   {
     q: 'Are my images uploaded to a server?',
-    a: 'No. All compression runs 100% locally inside your web browser using the HTML5 Canvas API. Your files never leave your device.',
+    a: 'No. All compression runs 100% locally inside your web browser. Your files never leave your device.',
+  },
+];
+
+const RELATED_TOOLS = [
+  {
+    id: 'image-resizer',
+    name: 'Image Resizer',
+    desc: 'Resize by pixels or social presets.',
+    image: '/images/tools/image-compressor/website-laptop.jpg',
   },
   {
-    q: 'Can I compress images on my mobile phone?',
-    a: 'Yes, the tool is fully responsive and works smoothly on iOS Safari, Android Chrome, tablets, and desktop browsers.',
+    id: 'background-remover',
+    name: 'AI Background Remover',
+    desc: 'Remove backgrounds with AI.',
+    image: '/images/tools/image-compressor/target-kb-portrait.jpg',
   },
   {
-    q: 'What is the difference between lossy and lossless compression?',
-    a: 'Lossy compression (like JPG and WebP) achieves much smaller file sizes by discarding imperceptible visual details, while lossless compression (like PNG) preserves every pixel.',
+    id: 'image-converter',
+    name: 'Image Converter',
+    desc: 'Convert JPG, PNG, and WebP.',
+    image: '/images/tools/image-compressor/quality-macro.jpg',
+  },
+  {
+    id: 'passport-photo-maker',
+    name: 'Passport Photo Maker',
+    desc: 'Create compliant ID photos.',
+    image: '/images/tools/image-compressor/social-phone.jpg',
   },
 ];
 
 export function ImageCompressorLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const toolSectionRef = useRef<HTMLDivElement>(null);
-
-  const scrollToTool = () => {
-    toolSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-  };
 
   return (
-    <div className="space-y-16 pb-10">
-      {/* 1. Hero Section */}
-      <section className="rounded-3xl bg-gradient-to-br from-[#F8FAFF] via-[#EFF4FF] to-white p-6 sm:p-10 dark:from-slate-900 dark:via-slate-950 dark:to-slate-950">
-        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-6">
-            <span className="inline-block rounded-full bg-blue-100/80 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-primary dark:bg-blue-950/60 dark:text-blue-400">
-              FREE ONLINE IMAGE TOOL
-            </span>
-            <h1 className="mt-3 font-heading text-3xl font-extrabold leading-tight text-[#0F172A] sm:text-4xl lg:text-[42px] dark:text-white">
-              Free Online Image Compressor
-            </h1>
-            <p className="mt-3 text-base leading-relaxed text-[#475569] sm:text-lg dark:text-slate-300">
-              Reduce image file size while maintaining excellent visual quality.
-              Compress JPG, PNG, and WebP images in seconds.
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2">
-              {TRUST_BADGES.map((b) => {
-                const Icon = b.icon;
-                return (
-                  <span
-                    key={b.label}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
-                  >
-                    <Icon className="h-3.5 w-3.5 text-[#16A34A]" />
-                    {b.label}
+    <div className="mx-auto max-w-[1400px] space-y-12 pb-10">
+      {/* 1. Hero + Single Functional Upload Area */}
+      <ImageCompressorTool
+        customEmptyState={(openFilePicker, handleDrop) => (
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#F4F8FF] via-white to-[#EFF5FF] px-6 pt-8 pb-12 sm:px-10 sm:pt-10 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
+            {/* Top Row: Left Heading (5 cols) & Right Photographic Comparison (7 cols) */}
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-400">
+                  <Zap className="h-3.5 w-3.5 fill-current" />
+                  FREE ONLINE TOOL
+                </span>
+
+                <h1 className="mt-3 font-heading text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[54px] lg:leading-[1.08] dark:text-white">
+                  Image <span className="text-[#2563EB]">Compressor</span>
+                </h1>
+
+                <p className="mt-3 text-base leading-relaxed text-[#475569] dark:text-slate-300">
+                  Reduce image file size in seconds. Compress JPG, PNG, and WebP
+                  images for free while preserving excellent visual quality.
+                </p>
+
+                <div className="mt-5 flex flex-wrap gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
+                    100% Free
                   </span>
-                );
-              })}
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <UserCheck className="h-3.5 w-3.5 text-[#2563EB]" />
+                    No Sign-up
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
+                    <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
+                    Private &amp; Secure
+                  </span>
+                </div>
+              </div>
+
+              {/* Right: Larger Original vs Compressed Real Photograph */}
+              <div className="relative flex items-center justify-center gap-3 lg:col-span-7">
+                <div className="relative w-1/2 -rotate-2 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl dark:border-slate-800">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-bold text-white">
+                    Original
+                  </span>
+                  <Image
+                    src="/images/tools/image-compressor/hero-coastal.jpg"
+                    alt="Original coastal landscape photograph"
+                    width={520}
+                    height={390}
+                    priority
+                    className="aspect-[4/3] h-auto w-full object-cover"
+                  />
+                  <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow">
+                    2.4 MB
+                  </span>
+                </div>
+
+                <div className="z-20 -mx-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#2563EB] text-white shadow-md">
+                  <ArrowRight className="h-5 w-5" />
+                </div>
+
+                <div className="relative w-1/2 rotate-1 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl dark:border-slate-800">
+                  <span className="absolute left-3 top-3 z-10 rounded-full bg-[#2563EB] px-3 py-1 text-xs font-bold text-white">
+                    Compressed
+                  </span>
+                  <Image
+                    src="/images/tools/image-compressor/hero-coastal.jpg"
+                    alt="Compressed coastal landscape photograph"
+                    width={520}
+                    height={390}
+                    priority
+                    className="aspect-[4/3] h-auto w-full object-cover"
+                  />
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-1">
+                    <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow">
+                      184 KB
+                    </span>
+                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-700 shadow">
+                      92% Smaller
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Centered Drag-and-Drop Upload Box (~75% width) */}
+            <div className="relative z-10 mt-10 flex items-center justify-center gap-8">
+              {/* Left Decorative Stacked Photos (Desktop) */}
+              <div className="hidden w-28 shrink-0 lg:block">
+                <div className="relative h-24 w-24">
+                  <div className="absolute inset-0 -rotate-6 overflow-hidden rounded-xl border-2 border-white shadow-md">
+                    <Image
+                      src="/images/tools/image-compressor/quality-macro.jpg"
+                      alt=""
+                      width={120}
+                      height={120}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                  <div className="absolute inset-0 translate-x-3 translate-y-2 rotate-6 overflow-hidden rounded-xl border-2 border-white shadow-md">
+                    <Image
+                      src="/images/tools/image-compressor/ecommerce-product.jpg"
+                      alt=""
+                      width={120}
+                      height={120}
+                      className="h-full w-full object-cover"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <div
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={handleDrop}
+                className="w-full max-w-4xl rounded-3xl border-2 border-dashed border-blue-300 bg-[#F8FBFF] px-6 py-10 text-center shadow-sm transition-colors hover:border-[#2563EB] dark:border-blue-800 dark:bg-slate-900"
+              >
+                <CloudUpload className="mx-auto h-12 w-12 text-[#2563EB]" />
+                <h2 className="mt-3 font-heading text-2xl font-bold text-[#0F172A] sm:text-[26px] dark:text-white">
+                  Drag &amp; drop your images here
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  or{' '}
+                  <button
+                    type="button"
+                    onClick={openFilePicker}
+                    className="font-semibold text-[#2563EB] underline underline-offset-2 hover:text-primary-hover"
+                  >
+                    browse to upload
+                  </button>
+                </p>
+
+                <button
+                  type="button"
+                  onClick={openFilePicker}
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-8 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-primary-hover"
+                >
+                  <Upload className="h-4 w-4" />
+                  <span>Upload Your Images</span>
+                </button>
+
+                <p className="mt-3 text-xs text-muted">
+                  Supports JPG, PNG, WebP &bull; Single &amp; Batch Upload &bull; Max 40 MB per file
+                </p>
+              </div>
+
+              {/* Right Decorative Speed & Format Badges (Desktop) */}
+              <div className="hidden shrink-0 flex-col items-center gap-2 lg:flex">
+                <Gauge className="h-11 w-11 text-[#2563EB]" />
+                <div className="flex gap-1.5">
+                  <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">
+                    JPG
+                  </span>
+                  <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
+                    PNG
+                  </span>
+                  <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
+                    WebP
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Bottom 3-Feature Strip */}
+            <div className="relative z-10 mt-8 grid grid-cols-1 gap-4 border-t border-blue-100/80 pt-6 sm:grid-cols-3 dark:border-slate-800">
+              <div className="flex items-center justify-center gap-3">
+                <ImageIcon className="h-5 w-5 text-[#2563EB]" />
+                <div>
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Smaller File Size</p>
+                  <p className="text-xs text-muted">Save storage &amp; upload time</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <Zap className="h-5 w-5 text-[#2563EB]" />
+                <div>
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Maintain Quality</p>
+                  <p className="text-xs text-muted">Keep your images clear &amp; sharp</p>
+                </div>
+              </div>
+              <div className="flex items-center justify-center gap-3">
+                <Layers className="h-5 w-5 text-[#2563EB]" />
+                <div>
+                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Multiple Images</p>
+                  <p className="text-xs text-muted">Compress many images at once</p>
+                </div>
+              </div>
             </div>
           </div>
+        )}
+      />
 
-          <div className="flex justify-center lg:col-span-6 lg:justify-end">
+      {/* 2. Compact 3-Step Visual Guide */}
+      <section>
+        <h2 className="text-center font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
+          How to Compress Images
+        </h2>
+        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+          {STEPS.map((s) => (
+            <div key={s.step} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+              <Image
+                src={s.image}
+                alt={s.title}
+                width={80}
+                height={80}
+                className="h-16 w-16 shrink-0 rounded-xl object-cover"
+              />
+              <div>
+                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
+                  Step {s.step}
+                </span>
+                <h3 className="font-heading text-base font-bold text-[#0F172A] dark:text-white">
+                  {s.title}
+                </h3>
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* 3. Balanced 2-Column FAQ Layout */}
+      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-5">
+          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
+            Frequently Asked Questions
+          </h2>
+          <p className="text-sm leading-relaxed text-muted">
+            Everything you need to know about compressing JPG, PNG, and WebP
+            images locally in your browser.
+          </p>
+          <div className="overflow-hidden rounded-2xl shadow-sm">
             <Image
-              src="/images/tools/image-compressor/hero-compression.svg"
-              alt="Original 2.4 MB photo compressed to 184 KB (-92%)"
-              width={540}
-              height={360}
-              priority
-              className="h-auto w-full max-w-[480px] rounded-2xl shadow-sm"
+              src="/images/tools/image-compressor/website-laptop.jpg"
+              alt="Laptop running DailyToolStation image compressor"
+              width={600}
+              height={400}
+              className="h-auto w-full object-cover"
             />
           </div>
         </div>
-      </section>
 
-      {/* 2. Prominent Working Tool Workspace */}
-      <section ref={toolSectionRef} id="compressor-workspace" className="scroll-mt-20">
-        <ImageCompressorTool />
-      </section>
-
-      {/* 3. How to Compress Images Online */}
-      <section>
-        <div className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-            How to Compress Images Online
-          </h2>
-          <p className="mt-2 text-sm text-muted sm:text-base">
-            Reduce your image file size in three simple steps.
-          </p>
-        </div>
-
-        <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div
-              key={s.step}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900"
-            >
-              <Image
-                src={s.image}
-                alt={s.alt}
-                width={420}
-                height={260}
-                className="h-auto w-full rounded-xl"
-              />
-              <span className="mt-4 inline-block text-xs font-bold uppercase tracking-wider text-primary">
-                {s.step}
-              </span>
-              <h3 className="mt-1 font-heading text-lg font-bold text-[#0F172A] dark:text-white">
-                {s.title}
-              </h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted">{s.description}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 4. Smaller Images. Beautiful Quality. */}
-      <section className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-slate-200/80 bg-[#F8FAFC] p-6 sm:p-10 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900/50">
-        <div className="lg:col-span-6">
-          <Image
-            src="/images/tools/image-compressor/hero-compression.svg"
-            alt="Before and after image compression quality comparison"
-            width={540}
-            height={360}
-            className="h-auto w-full rounded-2xl"
-          />
-        </div>
-        <div className="space-y-4 lg:col-span-6">
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-            Smaller Images. Beautiful Quality.
-          </h2>
-          <p className="text-sm leading-relaxed text-[#475569] sm:text-base dark:text-slate-300">
-            Reduce unnecessary image file size while retaining important visual
-            details. Optimize your images for websites, online forms, social
-            media, email attachments, and everyday sharing.
-          </p>
-          <ul className="grid grid-cols-1 gap-2 text-sm font-medium text-[#0F172A] sm:grid-cols-2 dark:text-slate-200">
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-              Adjustable compression quality
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-              Accurate file size information
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-              Multiple supported formats
-            </li>
-            <li className="flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-[#16A34A]" />
-              Fast browser-side processing
-            </li>
-          </ul>
-          <button
-            type="button"
-            onClick={scrollToTool}
-            className="inline-flex items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-primary-hover"
-          >
-            <span>Compress Images</span>
-            <ArrowRight className="h-4 w-4" />
-          </button>
-        </div>
-      </section>
-
-      {/* 5. Use Cases */}
-      <section>
-        <div className="text-center">
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-            Built for Every Use Case
-          </h2>
-          <p className="mt-2 text-sm text-muted sm:text-base">
-            Optimize photos for websites, social media, government portals, and e-commerce.
-          </p>
-        </div>
-        <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {USE_CASES.map((u) => {
-            const Icon = u.icon;
-            return (
-              <div
-                key={u.title}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card dark:border-slate-800 dark:bg-slate-900"
-              >
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-surface-blue text-primary dark:bg-blue-950/60 dark:text-blue-400">
-                  <Icon className="h-5 w-5" />
-                </div>
-                <h3 className="mt-3 font-heading text-sm font-bold text-[#0F172A] dark:text-white">
-                  {u.title}
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-muted">{u.desc}</p>
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 6. Privacy & Security */}
-      <section className="grid grid-cols-1 items-center gap-8 rounded-3xl border border-slate-200 bg-white p-6 sm:p-10 lg:grid-cols-12 dark:border-slate-800 dark:bg-slate-900">
-        <div className="space-y-4 lg:col-span-7">
-          <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-400">
-            <Lock className="h-3.5 w-3.5" />
-            <span>100% Browser-Side Privacy</span>
-          </div>
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-            Your Images Stay Yours
-          </h2>
-          <p className="text-sm leading-relaxed text-[#475569] sm:text-base dark:text-slate-300">
-            Unlike traditional online compressors that upload your photos to
-            remote servers, DailyToolStation processes every image locally
-            inside your browser. No server uploads, no account creation, and
-            instant results.
-          </p>
-        </div>
-        <div className="grid grid-cols-2 gap-3 lg:col-span-5">
-          {[
-            'No server uploads',
-            'No compulsory account',
-            'Local Canvas processing',
-            'Instant object URL cleanup',
-          ].map((item) => (
-            <div
-              key={item}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs font-bold text-[#0F172A] dark:border-slate-800 dark:bg-slate-800/60 dark:text-white"
-            >
-              <CheckCircle2 className="mb-2 h-4 w-4 text-[#16A34A]" />
-              {item}
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 7. Related Tools */}
-      <section>
-        <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] dark:text-white">
-          Related Image Tools
-        </h2>
-        <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-          {RELATED_TOOLS.map((tool) => (
-            <Link
-              key={tool.id}
-              href={`/tools/${tool.id}`}
-              className="group rounded-2xl border border-slate-200 bg-white p-4 shadow-card transition-all hover:-translate-y-0.5 hover:border-primary/40 dark:border-slate-800 dark:bg-slate-900"
-            >
-              <h3 className="font-heading text-sm font-bold text-[#0F172A] group-hover:text-primary dark:text-white">
-                {tool.name}
-              </h3>
-              <p className="mt-1 text-xs leading-relaxed text-muted">{tool.desc}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 8. FAQs */}
-      <section className="mx-auto max-w-3xl">
-        <h2 className="text-center font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-          Frequently Asked Questions
-        </h2>
-        <div className="mt-6 space-y-3">
+        <div className="space-y-3 lg:col-span-7">
           {FAQS.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
@@ -415,22 +365,34 @@ export function ImageCompressorLanding() {
         </div>
       </section>
 
-      {/* 9. Final CTA */}
-      <section className="rounded-3xl bg-gradient-to-r from-[#EFF4FF] to-[#DBEAFE]/70 p-8 text-center sm:p-12 dark:from-slate-900 dark:to-slate-800">
-        <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-          Ready to Make Your Images Smaller?
+      {/* 4. Single Related Image Tools Row */}
+      <section>
+        <h2 className="font-heading text-xl font-extrabold text-[#0F172A] dark:text-white">
+          Related Image Tools
         </h2>
-        <p className="mt-2 text-sm text-[#475569] sm:text-base dark:text-slate-300">
-          Compress your images online with DailyToolStation.
-        </p>
-        <button
-          type="button"
-          onClick={scrollToTool}
-          className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3.5 text-sm font-bold text-white shadow-sm transition-colors hover:bg-primary-hover"
-        >
-          <span>Compress Images Now</span>
-          <ArrowRight className="h-4 w-4" />
-        </button>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {RELATED_TOOLS.map((tool) => (
+            <Link
+              key={tool.id}
+              href={`/tools/${tool.id}`}
+              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-primary/40 dark:border-slate-800 dark:bg-slate-900"
+            >
+              <Image
+                src={tool.image}
+                alt={tool.name}
+                width={400}
+                height={240}
+                className="aspect-[16/10] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-105"
+              />
+              <div className="p-4">
+                <h3 className="font-heading text-sm font-bold text-[#0F172A] group-hover:text-primary dark:text-white">
+                  {tool.name}
+                </h3>
+                <p className="mt-1 text-xs text-muted">{tool.desc}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
       </section>
     </div>
   );

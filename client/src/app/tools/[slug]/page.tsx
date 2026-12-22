@@ -159,7 +159,11 @@ export default async function ToolPage({ params }: ToolPageProps) {
       <Header />
 
       <main className="flex-1 py-8 sm:py-10">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <div
+          className={`mx-auto px-4 sm:px-6 lg:px-8 ${
+            slug === 'image-compressor' ? 'max-w-[1400px]' : 'max-w-5xl'
+          }`}
+        >
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-muted">
             <Link href="/" className="hover:text-primary">Home</Link>
             <span>/</span>
@@ -168,39 +172,44 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <span className="text-[#0F172A] dark:text-white">{tool.name}</span>
           </nav>
 
-          <Link
-            href="/tools"
-            className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover dark:text-blue-400"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to All Tools</span>
-          </Link>
+          {slug !== 'image-compressor' && (
+            <>
+              <Link
+                href="/tools"
+                className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary transition-colors hover:text-primary-hover dark:text-blue-400"
+              >
+                <ArrowLeft className="h-4 w-4" />
+                <span>Back to All Tools</span>
+              </Link>
 
-          <div className="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800">
-            <div>
-              <span className="inline-block rounded-full bg-surface-blue px-3 py-1 text-xs font-semibold text-primary dark:bg-blue-950/50 dark:text-blue-400">
-                {tool.categoryLabel}
-              </span>
-              <h1 className="mt-2 font-heading text-2xl font-extrabold text-[#0B1120] sm:text-3xl dark:text-white">
-                {tool.name}
-              </h1>
-              <p className="mt-1 text-sm text-muted sm:text-base dark:text-slate-400">
-                {tool.description}
-              </p>
-            </div>
+              <div className="mt-4 flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-6 dark:border-slate-800">
+                <div>
+                  <span className="inline-block rounded-full bg-surface-blue px-3 py-1 text-xs font-semibold text-primary dark:bg-blue-950/50 dark:text-blue-400">
+                    {tool.categoryLabel}
+                  </span>
+                  <h1 className="mt-2 font-heading text-2xl font-extrabold text-[#0B1120] sm:text-3xl dark:text-white">
+                    {tool.name}
+                  </h1>
+                  <p className="mt-1 text-sm text-muted sm:text-base dark:text-slate-400">
+                    {tool.description}
+                  </p>
+                </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-400">
-              <ShieldCheck className="h-4 w-4" />
-              <span>100% Browser-Side &amp; Private</span>
-            </div>
-          </div>
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1.5 text-xs font-semibold text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-950/40 dark:text-emerald-400">
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>100% Browser-Side &amp; Private</span>
+                </div>
+              </div>
+            </>
+          )}
 
           <div className="mt-8">
             {slug === 'image-compressor' ? <ImageCompressorLanding /> : toolComponent}
           </div>
 
-          {/* Rich SEO Content & FAQs */}
-          <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
+          {/* Rich SEO Content & FAQs (for standard tool pages) */}
+          {slug !== 'image-compressor' && (
+            <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <div>
                 <h2 className="font-heading text-xl font-bold text-[#0F172A] dark:text-white">
@@ -247,6 +256,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
               </div>
             )}
           </section>
+          )}
         </div>
       </main>
 
