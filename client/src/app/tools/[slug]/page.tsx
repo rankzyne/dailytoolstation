@@ -16,6 +16,12 @@ import { CompressPdfLanding } from '@/components/tools/CompressPdfLanding';
 import { ImageToPdfLanding } from '@/components/tools/ImageToPdfLanding';
 import { PdfToImageLanding } from '@/components/tools/PdfToImageLanding';
 import { PassportPhotoLanding } from '@/components/tools/PassportPhotoLanding';
+import { QrCodeLanding } from '@/components/tools/QrCodeLanding';
+import { ResumeBuilderLanding } from '@/components/tools/ResumeBuilderLanding';
+import { ImageConverterLanding } from '@/components/tools/ImageConverterLanding';
+import { SignatureResizerLanding } from '@/components/tools/SignatureResizerLanding';
+import { WordCounterLanding } from '@/components/tools/WordCounterLanding';
+import { WatermarkRemoverLanding } from '@/components/tools/WatermarkRemoverLanding';
 import { ImageResizerTool } from '@/components/tools/ImageResizerTool';
 import { ImageConverterTool } from '@/components/tools/ImageConverterTool';
 import { QrCodeGeneratorTool } from '@/components/tools/QrCodeGeneratorTool';
@@ -175,7 +181,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
             slug === 'compress-pdf' ||
             slug === 'image-to-pdf' ||
             slug === 'pdf-to-image' ||
-            slug === 'passport-photo-maker'
+            slug === 'passport-photo-maker' ||
+            slug === 'qr-code-generator' ||
+            slug === 'resume-builder' ||
+            slug === 'image-converter' ||
+            slug === 'signature-resizer' ||
+            slug === 'word-counter' ||
+            slug === 'watermark-remover'
               ? 'max-w-[1400px]'
               : 'max-w-5xl'
           }`}
@@ -195,7 +207,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
             slug !== 'compress-pdf' &&
             slug !== 'image-to-pdf' &&
             slug !== 'pdf-to-image' &&
-            slug !== 'passport-photo-maker' && (
+            slug !== 'passport-photo-maker' &&
+            slug !== 'qr-code-generator' &&
+            slug !== 'resume-builder' &&
+            slug !== 'image-converter' &&
+            slug !== 'signature-resizer' &&
+            slug !== 'word-counter' &&
+            slug !== 'watermark-remover' && (
             <>
               <Link
                 href="/tools"
@@ -243,6 +261,18 @@ export default async function ToolPage({ params }: ToolPageProps) {
               <PdfToImageLanding />
             ) : slug === 'passport-photo-maker' ? (
               <PassportPhotoLanding />
+            ) : slug === 'qr-code-generator' ? (
+              <QrCodeLanding />
+            ) : slug === 'resume-builder' ? (
+              <ResumeBuilderLanding />
+            ) : slug === 'image-converter' ? (
+              <ImageConverterLanding />
+            ) : slug === 'signature-resizer' ? (
+              <SignatureResizerLanding />
+            ) : slug === 'word-counter' ? (
+              <WordCounterLanding />
+            ) : slug === 'watermark-remover' ? (
+              <WatermarkRemoverLanding />
             ) : (
               toolComponent
             )}
@@ -256,7 +286,13 @@ export default async function ToolPage({ params }: ToolPageProps) {
             slug !== 'compress-pdf' &&
             slug !== 'image-to-pdf' &&
             slug !== 'pdf-to-image' &&
-            slug !== 'passport-photo-maker' && (
+            slug !== 'passport-photo-maker' &&
+            slug !== 'qr-code-generator' &&
+            slug !== 'resume-builder' &&
+            slug !== 'image-converter' &&
+            slug !== 'signature-resizer' &&
+            slug !== 'word-counter' &&
+            slug !== 'watermark-remover' && (
             <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <div>

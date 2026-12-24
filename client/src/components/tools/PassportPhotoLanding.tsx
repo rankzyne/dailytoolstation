@@ -16,6 +16,7 @@ import {
   Globe2,
   Sparkles,
   ScanFace,
+  Camera,
 } from 'lucide-react';
 import { PassportPhotoMakerTool } from '@/components/tools/PassportPhotoMakerTool';
 
@@ -73,7 +74,7 @@ export function PassportPhotoLanding() {
     <div className="mx-auto max-w-[1400px] space-y-10 pb-12">
       {/* 1. Dark Navy-to-Electric-Blue Hero + Single Functional Upload Area */}
       <PassportPhotoMakerTool
-        customEmptyState={(openFilePicker, handleDrop) => (
+        customEmptyState={(openFilePicker, handleDrop, openCamera) => (
           <div className="space-y-6">
             {/* Full-Width Edge-to-Edge Hero Banner */}
             <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -mt-14 w-screen overflow-hidden bg-gradient-to-br from-[#101c50] via-[#0750bc] to-[#0870fd] py-8 text-white shadow-lg sm:-mt-16 sm:py-10 lg:min-h-[360px]">
@@ -217,14 +218,24 @@ export function PassportPhotoLanding() {
                     </button>
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={openFilePicker}
-                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-8 py-3 text-sm font-bold text-white shadow-md shadow-blue-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/30"
-                  >
-                    <Upload className="h-4 w-4" />
-                    <span>Upload Portrait Photo</span>
-                  </button>
+                  <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
+                    <button
+                      type="button"
+                      onClick={openFilePicker}
+                      className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-7 py-3 text-sm font-bold text-white shadow-md shadow-blue-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/30"
+                    >
+                      <Upload className="h-4 w-4" />
+                      <span>Upload Portrait Photo</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={openCamera}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#2563EB]/40 bg-white px-6 py-3 text-sm font-bold text-[#2563EB] shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:bg-blue-50"
+                    >
+                      <Camera className="h-4 w-4" />
+                      <span>Take Live Photo</span>
+                    </button>
+                  </div>
 
                   <p className="mt-3.5 text-xs text-muted">
                     Supports: JPG, PNG, WebP &bull; 300 DPI Print Sheets &bull; No Sign-up

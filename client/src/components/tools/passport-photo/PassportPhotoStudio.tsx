@@ -43,7 +43,9 @@ interface Props {
 }
 
 export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
+  const [studioMode, setStudioMode] = useState<'official' | 'pro'>('official');
   const [presetId, setPresetId] = useState<string>('us-passport');
+  const [targetKb, setTargetKb] = useState<number>(0); // 0 = no target limit
   const [zoom, setZoom] = useState<number>(1.15);
   const [offsetX, setOffsetX] = useState<number>(0);
   const [offsetY, setOffsetY] = useState<number>(0);
@@ -56,6 +58,7 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
   const [isRemovingBg, setIsRemovingBg] = useState<boolean>(false);
   const [hasCutout, setHasCutout] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
+  const [imageReady, setImageReady] = useState<boolean>(false);
 
   const [exportMode, setExportMode] = useState<'single' | 'sheet'>('single');
   const [sheetPaper, setSheetPaper] = useState<SheetPaper>('4x6');
@@ -74,18 +77,30 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
     [presetId]
   );
 
-  // Load initial photo once
+  // Load initial photo once (safe under React Strict Mode)
   useEffect(() => {
+    let cancelled = false;
+    setImageReady(false);
+    setErrorMsg('');
     const url = URL.createObjectURL(initialFile);
     const img = new window.Image();
     img.onload = () => {
+      if (cancelled) {
+        URL.revokeObjectURL(url);
+        return;
+      }
       origImgRef.current = img;
-      // Trigger initial draw
-      setZoom((z) => z);
+      setImageReady(true);
     };
-    img.onerror = () => setErrorMsg('Could not decode the uploaded image.');
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      if (!cancelled) {
+        setErrorMsg('Could not decode the uploaded image. Please try a JPG, PNG, or WebP photo.');
+      }
+    };
     img.src = url;
     return () => {
+      cancelled = true;
       URL.revokeObjectURL(url);
       abortRef.current?.abort();
     };
@@ -133,14 +148,14 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
 
   // Live canvas preview via rAF
   useEffect(() => {
-    if (!liveCanvasRef.current) return;
+    if (!imageReady || !liveCanvasRef.current) return;
     const raf = requestAnimationFrame(() => {
       if (liveCanvasRef.current) {
         drawPassportPhoto(liveCanvasRef.current, preset.w, preset.h);
       }
     });
     return () => cancelAnimationFrame(raf);
-  }, [drawPassportPhoto, preset.w, preset.h]);
+  }, [imageReady, drawPassportPhoto, preset.w, preset.h]);
 
   const handleRemoveBackground = async () => {
     if (hasCutout) {
@@ -185,9 +200,19 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
   const handleDownloadSingle = async () => {
     const c = document.createElement('canvas');
     drawPassportPhoto(c, preset.w, preset.h);
-    const blob = await new Promise<Blob | null>((r) =>
-      c.toBlob(r, format, format === 'image/png' ? undefined : 0.94)
-    );
+    let blob: Blob | null = null;
+    if (format === 'image/jpeg' && targetKb > 0) {
+      let q = 0.92;
+      for (let i = 0; i < 7; i++) {
+        blob = await new Promise<Blob | null>((r) => c.toBlob(r, 'image/jpeg', q));
+        if (!blob || blob.size <= targetKb * 1024 || q <= 0.25) break;
+        q -= 0.12;
+      }
+    } else {
+      blob = await new Promise<Blob | null>((r) =>
+        c.toBlob(r, format, format === 'image/png' ? undefined : 0.94)
+      );
+    }
     if (!blob) return;
     const ext = format === 'image/png' ? 'png' : 'jpg';
     const url = URL.createObjectURL(blob);
@@ -369,6 +394,28 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
         {/* Right Settings Panel */}
         <div className="flex flex-col justify-between border-t border-slate-200 bg-white p-4 lg:border-l lg:border-t-0 dark:border-slate-800 dark:bg-slate-950">
           <div className="space-y-4">
+            {/* Mode Switcher */}
+            <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+              <button
+                type="button"
+                onClick={() => setStudioMode('official')}
+                className={`rounded-lg py-1.5 text-xs font-bold transition ${
+                  studioMode === 'official' ? 'bg-white text-[#2563EB] shadow-xs' : 'text-slate-600'
+                }`}
+              >
+                Official Passport
+              </button>
+              <button
+                type="button"
+                onClick={() => setStudioMode('pro')}
+                className={`rounded-lg py-1.5 text-xs font-bold transition ${
+                  studioMode === 'pro' ? 'bg-white text-[#2563EB] shadow-xs' : 'text-slate-600'
+                }`}
+              >
+                Pro Studio
+              </button>
+            </div>
+
             <div>
               <label className="text-[11px] font-semibold text-muted">Country &amp; Document Preset</label>
               <select
@@ -409,6 +456,57 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
                 onChange={(e) => setRotation(Number(e.target.value))}
                 className="w-full accent-[#2563EB]"
               />
+            </div>
+
+            {/* Studio Photo Enhance */}
+            <div className="space-y-2 border-t border-slate-100 pt-3">
+              <span className="text-xs font-bold text-[#0F172A]">Studio Enhance</span>
+              <div className="grid grid-cols-3 gap-1.5">
+                {[
+                  { label: 'Original', b: 100, c: 100 },
+                  { label: 'Studio Pro', b: 108, c: 112 },
+                  { label: 'Soft Light', b: 112, c: 104 },
+                ].map((presetOpt) => {
+                  const active = brightness === presetOpt.b && contrast === presetOpt.c;
+                  return (
+                    <button
+                      key={presetOpt.label}
+                      type="button"
+                      onClick={() => {
+                        setBrightness(presetOpt.b);
+                        setContrast(presetOpt.c);
+                      }}
+                      className={`rounded-lg border py-1.5 text-[11px] font-semibold ${
+                        active ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]' : 'border-slate-200'
+                      }`}
+                    >
+                      {presetOpt.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="flex justify-between text-[11px] font-semibold text-muted">
+                <span>Brightness: {brightness}%</span>
+                <span>Contrast: {contrast}%</span>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  type="range"
+                  min={75}
+                  max={135}
+                  value={brightness}
+                  onChange={(e) => setBrightness(Number(e.target.value))}
+                  className="w-full accent-[#2563EB]"
+                />
+                <input
+                  type="range"
+                  min={75}
+                  max={135}
+                  value={contrast}
+                  onChange={(e) => setContrast(Number(e.target.value))}
+                  className="w-full accent-[#2563EB]"
+                />
+              </div>
             </div>
 
             {/* Background Removal & Replacement */}
@@ -532,6 +630,29 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
                     </button>
                   ))}
                 </div>
+                {format === 'image/jpeg' && (
+                  <div className="grid grid-cols-4 gap-1">
+                    {[
+                      { label: 'Max', v: 0 },
+                      { label: '50KB', v: 50 },
+                      { label: '100KB', v: 100 },
+                      { label: '200KB', v: 200 },
+                    ].map((t) => (
+                      <button
+                        key={t.label}
+                        type="button"
+                        onClick={() => setTargetKb(t.v)}
+                        className={`rounded-lg border py-1 text-[11px] font-semibold ${
+                          targetKb === t.v
+                            ? 'border-[#2563EB] bg-blue-50 text-[#2563EB]'
+                            : 'border-slate-200 text-slate-600'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 <button
                   type="button"
                   onClick={handleDownloadSingle}
