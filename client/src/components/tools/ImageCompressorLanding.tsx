@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -12,271 +12,283 @@ import {
   ArrowRight,
   Zap,
   CloudUpload,
-  Gauge,
   Layers,
-  Image as ImageIcon,
+  Lock,
+  Sparkles,
+  Settings,
+  Download,
+  BarChart3,
+  Minimize2,
 } from 'lucide-react';
 import { ImageCompressorTool } from '@/components/tools/ImageCompressorTool';
-
-const STEPS = [
-  {
-    step: '1',
-    title: 'Upload Your Images',
-    image: '/images/tools/image-compressor/hero-coastal.jpg',
-  },
-  {
-    step: '2',
-    title: 'Adjust Compression',
-    image: '/images/tools/image-compressor/quality-macro.jpg',
-  },
-  {
-    step: '3',
-    title: 'Download Images',
-    image: '/images/tools/image-compressor/ecommerce-product.jpg',
-  },
-];
 
 const FAQS = [
   {
     q: 'What is an image compressor?',
-    a: 'An image compressor reduces the file size of a photograph or graphic by optimizing how color and detail data are stored, making it faster to upload and share.',
+    a: 'An image compressor reduces the file size of an image by optimizing its data without significantly affecting its visual quality.',
   },
   {
     q: 'How can I compress an image to 100KB?',
-    a: 'Upload your image, switch to Target Size (KB) mode, and click the 100KB preset. The tool automatically finds the best quality that fits under 100KB.',
+    a: 'Upload your image, switch to Target Size (KB) mode in the workspace, and select the 100KB preset.',
   },
   {
-    q: 'Does image compression reduce quality?',
+    q: 'Does image compression reduce image quality?',
     a: 'Moderate compression (70%–85% quality) removes redundant data that is nearly invisible to the human eye, keeping your image sharp.',
   },
   {
     q: 'Which image formats are supported?',
-    a: 'You can upload JPG, JPEG, PNG, and WebP images, and export in JPG, WebP, or PNG.',
+    a: 'You can upload JPG, PNG, and WebP images, and export in JPG, WebP, or PNG.',
   },
   {
     q: 'Can I compress multiple images at once?',
     a: 'Yes. Select or drag multiple images together, then download them individually or as a single ZIP archive.',
   },
   {
-    q: 'Are my images uploaded to a server?',
-    a: 'No. All compression runs 100% locally inside your web browser. Your files never leave your device.',
+    q: 'How are my uploaded images handled?',
+    a: 'All compression runs 100% locally inside your web browser. Your files are never uploaded to or stored on any server.',
   },
 ];
 
 const RELATED_TOOLS = [
-  {
-    id: 'image-resizer',
-    name: 'Image Resizer',
-    desc: 'Resize by pixels or social presets.',
-    image: '/images/tools/image-compressor/website-laptop.jpg',
-  },
-  {
-    id: 'background-remover',
-    name: 'AI Background Remover',
-    desc: 'Remove backgrounds with AI.',
-    image: '/images/tools/image-compressor/target-kb-portrait.jpg',
-  },
-  {
-    id: 'image-converter',
-    name: 'Image Converter',
-    desc: 'Convert JPG, PNG, and WebP.',
-    image: '/images/tools/image-compressor/quality-macro.jpg',
-  },
-  {
-    id: 'passport-photo-maker',
-    name: 'Passport Photo Maker',
-    desc: 'Create compliant ID photos.',
-    image: '/images/tools/image-compressor/social-phone.jpg',
-  },
+  { id: 'image-compressor', name: 'Image Compressor', active: true },
+  { id: 'image-resizer', name: 'Image Resizer', active: false },
+  { id: 'background-remover', name: 'Background Remover', active: false },
+  { id: 'image-converter', name: 'Image Converter', active: false },
+  { id: 'image-to-pdf', name: 'Image to PDF', active: false },
+  { id: 'pdf-to-image', name: 'PDF to Image', active: false },
+  { id: 'passport-photo-maker', name: 'Passport Photo Maker', active: false },
+  { id: 'signature-resizer', name: 'Signature Resizer', active: false },
 ];
 
 export function ImageCompressorLanding() {
   const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [isDragging, setIsDragging] = useState(false);
+
+  useEffect(() => {
+    const prev = document.documentElement.style.overflowX;
+    document.documentElement.style.overflowX = 'clip';
+    return () => {
+      document.documentElement.style.overflowX = prev;
+    };
+  }, []);
 
   return (
-    <div className="mx-auto max-w-[1400px] space-y-12 pb-10">
-      {/* 1. Hero + Single Functional Upload Area */}
+    <div className="mx-auto max-w-[1400px] space-y-10 pb-12">
+      {/* 1. Dark Navy-to-Electric-Blue Hero + Single Functional Upload Area */}
       <ImageCompressorTool
         customEmptyState={(openFilePicker, handleDrop) => (
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-b from-[#F4F8FF] via-white to-[#EFF5FF] px-6 pt-8 pb-12 sm:px-10 sm:pt-10 dark:from-slate-900 dark:via-slate-950 dark:to-slate-900">
-            {/* Top Row: Left Heading (5 cols) & Right Photographic Comparison (7 cols) */}
-            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-              <div className="lg:col-span-5">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-100/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#2563EB] dark:bg-blue-950/60 dark:text-blue-400">
-                  <Zap className="h-3.5 w-3.5 fill-current" />
-                  FREE ONLINE TOOL
-                </span>
+          <div className="space-y-6">
+            {/* Full-Width Edge-to-Edge Hero Banner */}
+            <div className="relative left-1/2 right-1/2 -ml-[50vw] -mr-[50vw] -mt-14 w-screen overflow-hidden bg-gradient-to-br from-[#101c50] via-[#0750bc] to-[#0870fd] py-8 text-white shadow-lg sm:-mt-16 sm:py-10 lg:min-h-[360px]">
+              {/* Cyan glow & layered waves */}
+              <div aria-hidden="true" className="pointer-events-none absolute right-10 top-1/2 h-72 w-72 -translate-y-1/2 rounded-full bg-[#00c7fc]/25 blur-3xl" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-24 h-28 w-1/2 rotate-12 rounded-t-[50%] bg-gradient-to-r from-[#7c44ef] to-[#a777fc] opacity-60" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-12 left-1/3 h-28 w-3/4 -rotate-6 rounded-t-[50%] bg-gradient-to-r from-[#0170ff] to-[#0fe1fc] opacity-60" />
+              <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 left-1/2 h-28 w-3/4 -rotate-12 rounded-t-[50%] bg-gradient-to-r from-[#1055ef] to-[#59d4ff] opacity-50" />
 
-                <h1 className="mt-3 font-heading text-4xl font-extrabold tracking-tight text-[#0F172A] sm:text-5xl lg:text-[54px] lg:leading-[1.08] dark:text-white">
-                  Image <span className="text-[#2563EB]">Compressor</span>
-                </h1>
+              <div className="relative z-10 mx-auto grid max-w-[1440px] grid-cols-1 items-center gap-8 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
+                <div className="lg:col-span-6">
+                  <nav aria-label="Breadcrumb" className="mb-4 flex items-center gap-2 text-xs font-medium text-blue-100/90">
+                    <Link href="/" className="hover:text-white hover:underline">Home</Link>
+                    <span>&rsaquo;</span>
+                    <Link href="/categories/image-tools" className="hover:text-white hover:underline">Image Tools</Link>
+                    <span>&rsaquo;</span>
+                    <span className="text-white">Image Compressor</span>
+                  </nav>
 
-                <p className="mt-3 text-base leading-relaxed text-[#475569] dark:text-slate-300">
-                  Reduce image file size in seconds. Compress JPG, PNG, and WebP
-                  images for free while preserving excellent visual quality.
-                </p>
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-300/40 bg-white/15 px-3.5 py-1 text-xs font-bold uppercase tracking-wider text-cyan-100 backdrop-blur-sm">
+                    Free Online Tool
+                  </span>
 
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-[#16A34A]" />
-                    100% Free
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    <UserCheck className="h-3.5 w-3.5 text-[#2563EB]" />
-                    No Sign-up
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-[#0F172A] shadow-xs dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#16A34A]" />
-                    Private &amp; Secure
-                  </span>
-                </div>
-              </div>
-
-              {/* Right: Larger Original vs Compressed Real Photograph */}
-              <div className="relative flex items-center justify-center gap-3 lg:col-span-7">
-                <div className="relative w-1/2 -rotate-2 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl dark:border-slate-800">
-                  <span className="absolute left-3 top-3 z-10 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-bold text-white">
-                    Original
-                  </span>
-                  <Image
-                    src="/images/tools/image-compressor/hero-coastal.jpg"
-                    alt="Original coastal landscape photograph"
-                    width={520}
-                    height={390}
-                    priority
-                    className="aspect-[4/3] h-auto w-full object-cover"
-                  />
-                  <span className="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow">
-                    2.4 MB
-                  </span>
-                </div>
-
-                <div className="z-20 -mx-5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-white bg-[#2563EB] text-white shadow-md">
-                  <ArrowRight className="h-5 w-5" />
-                </div>
-
-                <div className="relative w-1/2 rotate-1 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl dark:border-slate-800">
-                  <span className="absolute left-3 top-3 z-10 rounded-full bg-[#2563EB] px-3 py-1 text-xs font-bold text-white">
-                    Compressed
-                  </span>
-                  <Image
-                    src="/images/tools/image-compressor/hero-coastal.jpg"
-                    alt="Compressed coastal landscape photograph"
-                    width={520}
-                    height={390}
-                    priority
-                    className="aspect-[4/3] h-auto w-full object-cover"
-                  />
-                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-1">
-                    <span className="rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow">
-                      184 KB
+                  <h1 className="mt-3 font-heading text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[58px] lg:leading-[1.1]">
+                    Image{' '}
+                    <span className="relative inline-block bg-gradient-to-r from-[#20d8ee] to-[#7dd3fc] bg-clip-text text-transparent">
+                      Compressor
+                      <span aria-hidden="true" className="absolute -bottom-1.5 left-1/2 right-0 h-1.5 rounded-full border-t-4 border-white/90" />
                     </span>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-extrabold text-emerald-700 shadow">
-                      92% Smaller
+                  </h1>
+
+                  <p className="mt-4 max-w-lg text-base leading-relaxed text-blue-100 sm:text-[18px]">
+                    Compress your images while keeping them looking great. Reduce
+                    file size, save space and load faster.
+                  </p>
+
+                  <div className="mt-5 flex flex-wrap gap-2.5 text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-300/40 bg-white/10 px-3.5 py-1.5 text-white backdrop-blur-sm">
+                      <Zap className="h-3.5 w-3.5 text-cyan-300" />
+                      Fast &amp; Easy
                     </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-300/40 bg-white/10 px-3.5 py-1.5 text-white backdrop-blur-sm">
+                      <ShieldCheck className="h-3.5 w-3.5 text-emerald-300" />
+                      Privacy First
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-300/40 bg-white/10 px-3.5 py-1.5 text-white backdrop-blur-sm">
+                      <UserCheck className="h-3.5 w-3.5 text-cyan-300" />
+                      No Sign-up
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right: Realistic Image Compression Comparison */}
+                <div className="flex justify-center lg:col-span-6 lg:justify-end">
+                  <div className="relative flex w-full max-w-[500px] select-none items-center justify-center py-4">
+                    {/* Green Compression Badge */}
+                    <div className="absolute right-2 top-0 z-30 rounded-full bg-gradient-to-r from-[#5FF5B5] to-[#28D59B] px-4 py-1.5 text-xs font-extrabold text-[#083C42] shadow-lg sm:right-4">
+                      ↓ 90% Smaller
+                    </div>
+
+                    {/* Left Card: Original (3.15 MB) */}
+                    <div className="relative z-10 w-[52%] -rotate-3 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-2xl">
+                      <div className="aspect-[4/3] w-full overflow-hidden">
+                        <Image
+                          src="/images/tools/image-compressor/hero-original.png"
+                          alt="Original uncompressed landscape photo (3.15 MB)"
+                          width={320}
+                          height={240}
+                          priority
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <span className="absolute bottom-2.5 left-2.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow-md">
+                        3.15 MB
+                      </span>
+                    </div>
+
+                    {/* Curved Turquoise Compression Arrow */}
+                    <div className="relative z-20 -mx-4 flex shrink-0 items-center justify-center">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-full bg-gradient-to-br from-[#28EEFB] to-[#0CB7DF] text-white shadow-lg ring-2 ring-white/80">
+                        <ArrowRight className="h-5 w-5 stroke-[2.75]" />
+                      </div>
+                    </div>
+
+                    {/* Right Card: Compressed (315 KB) */}
+                    <div className="relative z-10 mt-5 w-[44%] rotate-3 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-2xl">
+                      <div className="aspect-[4/3] w-full overflow-hidden">
+                        <Image
+                          src="/images/tools/image-compressor/hero-compressed.webp"
+                          alt="Compressed landscape photo (315 KB)"
+                          width={260}
+                          height={195}
+                          priority
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                      <span className="absolute bottom-2.5 right-2.5 rounded-full bg-white/95 px-3 py-1 text-xs font-extrabold text-[#0F172A] shadow-md">
+                        315 KB
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* Centered Drag-and-Drop Upload Box (~75% width) */}
-            <div className="relative z-10 mt-10 flex items-center justify-center gap-8">
-              {/* Left Decorative Stacked Photos (Desktop) */}
-              <div className="hidden w-28 shrink-0 lg:block">
-                <div className="relative h-24 w-24">
-                  <div className="absolute inset-0 -rotate-6 overflow-hidden rounded-xl border-2 border-white shadow-md">
-                    <Image
-                      src="/images/tools/image-compressor/quality-macro.jpg"
-                      alt=""
-                      width={120}
-                      height={120}
-                      className="h-full w-full object-cover"
-                    />
-                  </div>
-                  <div className="absolute inset-0 translate-x-3 translate-y-2 rotate-6 overflow-hidden rounded-xl border-2 border-white shadow-md">
-                    <Image
-                      src="/images/tools/image-compressor/ecommerce-product.jpg"
-                      alt=""
-                      width={120}
-                      height={120}
-                      className="h-full w-full object-cover"
-                    />
+            {/* Balanced 3-Column Upload Section */}
+            <div className="mx-auto max-w-[1440px]">
+              <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[18%_64%_18%] lg:gap-0">
+                {/* Left Stacked Photo Cards (18%) */}
+                <div className="hidden items-center justify-center lg:flex">
+                  <div className="relative h-[160px] w-[195px] select-none">
+                    {/* Back Photo Card */}
+                    <div className="motion-safe:animate-[pulse_6s_ease-in-out_infinite] absolute left-1 top-2 h-[126px] w-[156px] -rotate-6 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-lg transition-transform duration-300 hover:-rotate-3">
+                      <Image
+                        src="/images/tools/image-compressor/quality-macro.jpg"
+                        alt="Mountain and nature photography"
+                        width={160}
+                        height={130}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    {/* Front Photo Card */}
+                    <div className="absolute bottom-2 right-1 h-[126px] w-[156px] rotate-6 overflow-hidden rounded-2xl border-4 border-white bg-white shadow-xl transition-transform duration-300 hover:rotate-3">
+                      <Image
+                        src="/images/tools/image-compressor/hero-coastal.jpg"
+                        alt="Coastal landscape photography"
+                        width={160}
+                        height={130}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    {/* Overlapping Circular Blue Compression Icon */}
+                    <div className="absolute -bottom-1 right-0 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-[#2563EB] text-white shadow-md ring-2 ring-white">
+                      <Minimize2 className="h-5 w-5" />
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div
-                onDragOver={(e) => e.preventDefault()}
-                onDrop={handleDrop}
-                className="w-full max-w-4xl rounded-3xl border-2 border-dashed border-blue-300 bg-[#F8FBFF] px-6 py-10 text-center shadow-sm transition-colors hover:border-[#2563EB] dark:border-blue-800 dark:bg-slate-900"
-              >
-                <CloudUpload className="mx-auto h-12 w-12 text-[#2563EB]" />
-                <h2 className="mt-3 font-heading text-2xl font-bold text-[#0F172A] sm:text-[26px] dark:text-white">
-                  Drag &amp; drop your images here
-                </h2>
-                <p className="mt-1 text-sm text-muted">
-                  or{' '}
+                {/* Central Upload Container (64%) */}
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setIsDragging(true);
+                  }}
+                  onDragLeave={() => setIsDragging(false)}
+                  onDrop={(e) => {
+                    setIsDragging(false);
+                    handleDrop(e);
+                  }}
+                  className={`flex min-h-[260px] w-full flex-col items-center justify-center rounded-[24px] border-2 border-dashed px-6 py-7 text-center transition-all duration-200 ${
+                    isDragging
+                      ? 'scale-[1.01] border-[#2563EB] bg-blue-50/90 shadow-md dark:bg-slate-800'
+                      : 'border-[#3B82F6]/70 bg-gradient-to-b from-[#F4F8FF] to-[#EBF2FF] shadow-xs hover:border-[#2563EB] dark:border-blue-800 dark:from-slate-900 dark:to-slate-900'
+                  }`}
+                >
+                  <CloudUpload className="h-12 w-12 text-[#2563EB]" />
+                  <h2 className="mt-2.5 font-heading text-xl font-bold text-[#0F172A] sm:text-2xl dark:text-white">
+                    Drag &amp; drop your images here
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">
+                    or{' '}
+                    <button
+                      type="button"
+                      onClick={openFilePicker}
+                      className="font-semibold text-[#2563EB] underline underline-offset-2 hover:text-[#1D4ED8]"
+                    >
+                      browse files
+                    </button>
+                  </p>
+
                   <button
                     type="button"
                     onClick={openFilePicker}
-                    className="font-semibold text-[#2563EB] underline underline-offset-2 hover:text-primary-hover"
+                    className="mt-5 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#2563EB] to-[#1D4ED8] px-8 py-3 text-sm font-bold text-white shadow-md shadow-blue-500/25 transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-blue-500/30"
                   >
-                    browse to upload
+                    <Upload className="h-4 w-4" />
+                    <span>Upload Images</span>
                   </button>
-                </p>
 
-                <button
-                  type="button"
-                  onClick={openFilePicker}
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-[#2563EB] px-8 py-3.5 text-base font-bold text-white shadow-sm transition-colors hover:bg-primary-hover"
-                >
-                  <Upload className="h-4 w-4" />
-                  <span>Upload Your Images</span>
-                </button>
-
-                <p className="mt-3 text-xs text-muted">
-                  Supports JPG, PNG, WebP &bull; Single &amp; Batch Upload &bull; Max 40 MB per file
-                </p>
-              </div>
-
-              {/* Right Decorative Speed & Format Badges (Desktop) */}
-              <div className="hidden shrink-0 flex-col items-center gap-2 lg:flex">
-                <Gauge className="h-11 w-11 text-[#2563EB]" />
-                <div className="flex gap-1.5">
-                  <span className="rounded-lg bg-indigo-100 px-2.5 py-1 text-xs font-bold text-indigo-700">
-                    JPG
-                  </span>
-                  <span className="rounded-lg bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-700">
-                    PNG
-                  </span>
-                  <span className="rounded-lg bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">
-                    WebP
-                  </span>
+                  <p className="mt-3.5 text-xs text-muted">
+                    Supports: JPG, PNG, WebP &bull; Batch Upload: Yes &bull; Max 40 MB per file
+                  </p>
                 </div>
-              </div>
-            </div>
 
-            {/* Bottom 3-Feature Strip */}
-            <div className="relative z-10 mt-8 grid grid-cols-1 gap-4 border-t border-blue-100/80 pt-6 sm:grid-cols-3 dark:border-slate-800">
-              <div className="flex items-center justify-center gap-3">
-                <ImageIcon className="h-5 w-5 text-[#2563EB]" />
-                <div>
-                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Smaller File Size</p>
-                  <p className="text-xs text-muted">Save storage &amp; upload time</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-3">
-                <Zap className="h-5 w-5 text-[#2563EB]" />
-                <div>
-                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Maintain Quality</p>
-                  <p className="text-xs text-muted">Keep your images clear &amp; sharp</p>
-                </div>
-              </div>
-              <div className="flex items-center justify-center gap-3">
-                <Layers className="h-5 w-5 text-[#2563EB]" />
-                <div>
-                  <p className="text-sm font-bold text-[#0F172A] dark:text-white">Multiple Images</p>
-                  <p className="text-xs text-muted">Compress many images at once</p>
+                {/* Right-Side Format Badges (18%) */}
+                <div className="hidden items-center justify-center lg:flex">
+                  <div className="relative flex flex-col items-center gap-3">
+                    {/* Decorative Curved Blue Arrow */}
+                    <svg
+                      viewBox="0 0 48 36"
+                      className="absolute -left-11 top-1/2 h-8 w-10 -translate-y-1/2 text-[#3B82F6]"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <path
+                        d="M42 6C28 4 16 12 8 26M8 26L6 17M8 26L16 24"
+                        stroke="currentColor"
+                        strokeWidth="2.5"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
+                    <span className="w-[104px] rounded-xl bg-[#F3E8FF] py-2 text-center text-xs font-extrabold tracking-wide text-[#7E22CE] shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                      JPG
+                    </span>
+                    <span className="w-[104px] rounded-xl bg-[#DCFCE7] py-2 text-center text-xs font-extrabold tracking-wide text-[#15803D] shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                      PNG
+                    </span>
+                    <span className="w-[104px] rounded-xl bg-[#FEF3C7] py-2 text-center text-xs font-extrabold tracking-wide text-[#C2410C] shadow-sm transition-transform duration-200 hover:-translate-y-0.5">
+                      WebP
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -284,56 +296,159 @@ export function ImageCompressorLanding() {
         )}
       />
 
-      {/* 2. Compact 3-Step Visual Guide */}
-      <section>
-        <h2 className="text-center font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-          How to Compress Images
-        </h2>
-        <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
-          {STEPS.map((s) => (
-            <div key={s.step} className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
+      {/* 2. Key Features Row */}
+      <section className="mx-auto max-w-[1440px] bg-white py-4 dark:bg-slate-950">
+        <div className="grid grid-cols-2 gap-5 sm:gap-6 lg:grid-cols-4">
+          {[
+            {
+              img: '/images/image-compressor/features/instant-compression.webp',
+              title: 'Instant Compression',
+              desc: 'Reduce image size in seconds',
+            },
+            {
+              img: '/images/image-compressor/features/maintain-quality.webp',
+              title: 'Maintain Quality',
+              desc: 'Keep your images sharp',
+            },
+            {
+              img: '/images/image-compressor/features/batch-processing.webp',
+              title: 'Batch Processing',
+              desc: 'Compress multiple images at once',
+            },
+            {
+              img: '/images/image-compressor/features/privacy-first.webp',
+              title: 'Privacy First',
+              desc: 'Your files are never stored',
+            },
+          ].map((f) => (
+            <div key={f.title} className="group flex items-center gap-[14px]">
               <Image
-                src={s.image}
-                alt={s.title}
-                width={80}
-                height={80}
-                className="h-16 w-16 shrink-0 rounded-xl object-cover"
+                src={f.img}
+                alt={f.title}
+                width={72}
+                height={72}
+                className="h-12 w-12 shrink-0 object-contain transition-transform duration-200 group-hover:scale-105 sm:h-14 sm:w-14 lg:h-[72px] lg:w-[72px]"
               />
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#2563EB]">
-                  Step {s.step}
-                </span>
-                <h3 className="font-heading text-base font-bold text-[#0F172A] dark:text-white">
-                  {s.title}
+              <div className="min-w-0">
+                <h3 className="font-heading text-sm font-bold text-[#0F172A] dark:text-white">
+                  {f.title}
                 </h3>
+                <p className="mt-0.5 text-xs leading-snug text-muted">{f.desc}</p>
               </div>
             </div>
           ))}
         </div>
       </section>
 
-      {/* 3. Balanced 2-Column FAQ Layout */}
-      <section className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-        <div className="space-y-4 lg:col-span-5">
-          <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-3xl dark:text-white">
-            Frequently Asked Questions
+      {/* 3. How to Compress & Why Use Our Image Compressor */}
+      <section className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="rounded-3xl bg-[#F4F8FF] p-6 sm:p-8 lg:col-span-6 dark:bg-slate-900">
+          <h2 className="font-heading text-xl font-extrabold text-[#0F172A] sm:text-2xl dark:text-white">
+            How to <span className="text-[#2563EB]">Compress an Image?</span>
           </h2>
-          <p className="text-sm leading-relaxed text-muted">
-            Everything you need to know about compressing JPG, PNG, and WebP
-            images locally in your browser.
+          <p className="mt-1 text-xs text-muted">
+            Follow 3 simple steps and get optimized images instantly.
           </p>
-          <div className="overflow-hidden rounded-2xl shadow-sm">
-            <Image
-              src="/images/tools/image-compressor/website-laptop.jpg"
-              alt="Laptop running DailyToolStation image compressor"
-              width={600}
-              height={400}
-              className="h-auto w-full object-cover"
-            />
+
+          <div className="relative mt-6 grid grid-cols-3 gap-4 text-center">
+            <div aria-hidden="true" className="pointer-events-none absolute left-[18%] right-[18%] top-7 hidden border-t-2 border-dashed border-blue-300 sm:block" />
+            {[
+              { step: '1', title: 'Upload Image', desc: 'Choose or drag your image(s)', icon: CloudUpload },
+              { step: '2', title: 'Compress', desc: 'Adjust quality or target KB', icon: Settings },
+              { step: '3', title: 'Download', desc: 'Get your compressed image', icon: Download },
+            ].map((s) => {
+              const Icon = s.icon;
+              return (
+                <div key={s.step} className="flex flex-col items-center">
+                  <div className="relative flex h-14 w-14 items-center justify-center rounded-full bg-white text-[#2563EB] shadow-sm dark:bg-slate-800">
+                    <Icon className="h-6 w-6" />
+                    <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#2563EB] text-[10px] font-bold text-white">
+                      {s.step}
+                    </span>
+                  </div>
+                  <h3 className="mt-3 font-heading text-sm font-bold text-[#0F172A] dark:text-white">
+                    {s.title}
+                  </h3>
+                  <p className="mt-0.5 text-[11px] text-muted">{s.desc}</p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-gradient-to-br from-[#0F172A] to-[#1E3A8A] p-6 text-white sm:p-8 lg:col-span-6">
+          <h2 className="font-heading text-xl font-extrabold sm:text-2xl">
+            Why Use Our Image Compressor?
+          </h2>
+          <ul className="mt-4 space-y-2.5 text-sm text-blue-100">
+            {[
+              'Reduce image size significantly while preserving detail',
+              'Adjustable image quality & Target KB presets',
+              'Supports JPG, PNG, and WebP formats',
+              'Compress multiple images at once with ZIP export',
+              'Completely free and easy to use in your browser',
+            ].map((item) => (
+              <li key={item} className="flex items-center gap-2.5">
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      {/* 4. Compression Result Example + FAQs */}
+      <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="rounded-3xl bg-[#F4F8FF] p-6 lg:col-span-5 dark:bg-slate-900">
+          <div className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5 text-[#2563EB]" />
+            <h2 className="font-heading text-lg font-extrabold text-[#0F172A] dark:text-white">
+              Compression Result (Example)
+            </h2>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3">
+            <div className="relative overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <span className="absolute left-2 top-2 rounded bg-slate-900/80 px-2 py-0.5 text-[10px] font-bold text-white">
+                Original
+              </span>
+              <Image
+                src="/images/tools/image-compressor/hero-coastal.jpg"
+                alt="Original example"
+                width={300}
+                height={200}
+                className="aspect-[3/2] h-auto w-full object-cover"
+              />
+              <span className="block py-1.5 text-center text-xs font-bold text-[#0F172A]">
+                2.4 MB
+              </span>
+            </div>
+            <div className="relative overflow-hidden rounded-xl border border-blue-200 bg-white">
+              <span className="absolute left-2 top-2 rounded bg-[#2563EB] px-2 py-0.5 text-[10px] font-bold text-white">
+                Compressed
+              </span>
+              <Image
+                src="/images/tools/image-compressor/hero-coastal.jpg"
+                alt="Compressed example"
+                width={300}
+                height={200}
+                className="aspect-[3/2] h-auto w-full object-cover"
+              />
+              <span className="block py-1.5 text-center text-xs font-bold text-[#16A34A]">
+                184 KB
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 rounded-xl bg-emerald-100/80 py-2 text-center text-xs font-bold text-emerald-800">
+            92% Smaller (Saved 2.2 MB in illustrative test)
           </div>
         </div>
 
         <div className="space-y-3 lg:col-span-7">
+          <h2 className="font-heading text-xl font-extrabold text-[#0F172A] sm:text-2xl dark:text-white">
+            Frequently Asked <span className="text-[#2563EB]">Questions</span>
+          </h2>
           {FAQS.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
@@ -345,7 +460,7 @@ export function ImageCompressorLanding() {
                   type="button"
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
                   aria-expanded={isOpen}
-                  className="flex w-full items-center justify-between px-5 py-4 text-left font-heading text-sm font-bold text-[#0F172A] dark:text-white"
+                  className="flex w-full items-center justify-between px-5 py-3.5 text-left font-heading text-sm font-bold text-[#0F172A] dark:text-white"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
@@ -355,7 +470,7 @@ export function ImageCompressorLanding() {
                   />
                 </button>
                 {isOpen && (
-                  <div className="border-t border-slate-100 px-5 py-3.5 text-sm leading-relaxed text-body dark:border-slate-800 dark:text-slate-300">
+                  <div className="border-t border-slate-100 px-5 py-3 text-xs leading-relaxed text-body sm:text-sm dark:border-slate-800 dark:text-slate-300">
                     {faq.a}
                   </div>
                 )}
@@ -365,35 +480,54 @@ export function ImageCompressorLanding() {
         </div>
       </section>
 
-      {/* 4. Single Related Image Tools Row */}
-      <section>
-        <h2 className="font-heading text-xl font-extrabold text-[#0F172A] dark:text-white">
-          Related Image Tools
-        </h2>
-        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      {/* 5. Related Image Tools */}
+      <section className="mx-auto max-w-[1440px]">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-heading text-2xl font-extrabold text-[#0F172A] sm:text-[28px] dark:text-white">
+              Related <span className="text-[#2563EB]">Image Tools</span>
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Explore more image editing and conversion tools.
+            </p>
+          </div>
+          <Link
+            href="/categories/image-tools"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#2563EB]/40 bg-white px-5 py-2.5 text-xs font-bold text-[#2563EB] shadow-xs transition-colors hover:bg-[#F4F8FF] dark:bg-slate-900"
+          >
+            <span>View All Image Tools</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+
+        <div className="mt-5 grid grid-cols-2 gap-3.5 sm:grid-cols-4 xl:grid-cols-8">
           {RELATED_TOOLS.map((tool) => (
             <Link
               key={tool.id}
               href={`/tools/${tool.id}`}
-              className="group overflow-hidden rounded-2xl border border-slate-200 bg-white transition-colors hover:border-primary/40 dark:border-slate-800 dark:bg-slate-900"
+              className={`group flex flex-col overflow-hidden rounded-[16px] border p-2.5 text-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md ${
+                tool.active
+                  ? 'border-[#2563EB] bg-[#F4F8FF] text-[#2563EB] shadow-sm dark:bg-blue-950/40'
+                  : 'border-slate-200 bg-white text-[#0F172A] shadow-xs hover:border-[#2563EB]/40 dark:border-slate-800 dark:bg-slate-900 dark:text-white'
+              }`}
             >
-              <Image
-                src={tool.image}
-                alt={tool.name}
-                width={400}
-                height={240}
-                className="aspect-[16/10] h-auto w-full object-cover transition-transform duration-300 group-hover:scale-105"
-              />
-              <div className="p-4">
-                <h3 className="font-heading text-sm font-bold text-[#0F172A] group-hover:text-primary dark:text-white">
-                  {tool.name}
-                </h3>
-                <p className="mt-1 text-xs text-muted">{tool.desc}</p>
+              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-slate-100">
+                <Image
+                  src={`/images/tools/image-compressor/${tool.id}.webp`}
+                  alt={tool.name}
+                  width={240}
+                  height={180}
+                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                />
               </div>
+              <span className="mt-2.5 flex flex-1 items-center justify-center px-1 text-xs font-bold leading-snug">
+                {tool.name}
+              </span>
             </Link>
           ))}
         </div>
       </section>
+
     </div>
   );
 }

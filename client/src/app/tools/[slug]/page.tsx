@@ -9,6 +9,13 @@ import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { ImageCompressorTool } from '@/components/tools/ImageCompressorTool';
 import { ImageCompressorLanding } from '@/components/tools/ImageCompressorLanding';
+import { ImageResizerLanding } from '@/components/tools/ImageResizerLanding';
+import { BackgroundRemoverLanding } from '@/components/tools/BackgroundRemoverLanding';
+import { MergePdfLanding } from '@/components/tools/MergePdfLanding';
+import { CompressPdfLanding } from '@/components/tools/CompressPdfLanding';
+import { ImageToPdfLanding } from '@/components/tools/ImageToPdfLanding';
+import { PdfToImageLanding } from '@/components/tools/PdfToImageLanding';
+import { PassportPhotoLanding } from '@/components/tools/PassportPhotoLanding';
 import { ImageResizerTool } from '@/components/tools/ImageResizerTool';
 import { ImageConverterTool } from '@/components/tools/ImageConverterTool';
 import { QrCodeGeneratorTool } from '@/components/tools/QrCodeGeneratorTool';
@@ -161,7 +168,16 @@ export default async function ToolPage({ params }: ToolPageProps) {
       <main className="flex-1 py-8 sm:py-10">
         <div
           className={`mx-auto px-4 sm:px-6 lg:px-8 ${
-            slug === 'image-compressor' ? 'max-w-[1400px]' : 'max-w-5xl'
+            slug === 'image-compressor' ||
+            slug === 'image-resizer' ||
+            slug === 'background-remover' ||
+            slug === 'merge-pdf' ||
+            slug === 'compress-pdf' ||
+            slug === 'image-to-pdf' ||
+            slug === 'pdf-to-image' ||
+            slug === 'passport-photo-maker'
+              ? 'max-w-[1400px]'
+              : 'max-w-5xl'
           }`}
         >
           <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs font-medium text-muted">
@@ -172,7 +188,14 @@ export default async function ToolPage({ params }: ToolPageProps) {
             <span className="text-[#0F172A] dark:text-white">{tool.name}</span>
           </nav>
 
-          {slug !== 'image-compressor' && (
+          {slug !== 'image-compressor' &&
+            slug !== 'image-resizer' &&
+            slug !== 'background-remover' &&
+            slug !== 'merge-pdf' &&
+            slug !== 'compress-pdf' &&
+            slug !== 'image-to-pdf' &&
+            slug !== 'pdf-to-image' &&
+            slug !== 'passport-photo-maker' && (
             <>
               <Link
                 href="/tools"
@@ -204,11 +227,36 @@ export default async function ToolPage({ params }: ToolPageProps) {
           )}
 
           <div className="mt-8">
-            {slug === 'image-compressor' ? <ImageCompressorLanding /> : toolComponent}
+            {slug === 'image-compressor' ? (
+              <ImageCompressorLanding />
+            ) : slug === 'image-resizer' ? (
+              <ImageResizerLanding />
+            ) : slug === 'background-remover' ? (
+              <BackgroundRemoverLanding />
+            ) : slug === 'merge-pdf' ? (
+              <MergePdfLanding />
+            ) : slug === 'compress-pdf' ? (
+              <CompressPdfLanding />
+            ) : slug === 'image-to-pdf' ? (
+              <ImageToPdfLanding />
+            ) : slug === 'pdf-to-image' ? (
+              <PdfToImageLanding />
+            ) : slug === 'passport-photo-maker' ? (
+              <PassportPhotoLanding />
+            ) : (
+              toolComponent
+            )}
           </div>
 
           {/* Rich SEO Content & FAQs (for standard tool pages) */}
-          {slug !== 'image-compressor' && (
+          {slug !== 'image-compressor' &&
+            slug !== 'image-resizer' &&
+            slug !== 'background-remover' &&
+            slug !== 'merge-pdf' &&
+            slug !== 'compress-pdf' &&
+            slug !== 'image-to-pdf' &&
+            slug !== 'pdf-to-image' &&
+            slug !== 'passport-photo-maker' && (
             <section className="mt-14 space-y-8 border-t border-slate-200 pt-10 dark:border-slate-800">
             <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
               <div>
