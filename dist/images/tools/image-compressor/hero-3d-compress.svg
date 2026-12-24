@@ -1,0 +1,73 @@
+<svg width="540" height="300" viewBox="0 0 540 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <style>
+    @keyframes floatA {
+      0%, 100% { transform: translateY(0px) rotate(-8deg); }
+      50% { transform: translateY(-7px) rotate(-6deg); }
+    }
+    @keyframes floatB {
+      0%, 100% { transform: translateY(0px) rotate(8deg); }
+      50% { transform: translateY(-6px) rotate(10deg); }
+    }
+    .card-a { transform-origin: 155px 150px; animation: floatA 5.5s ease-in-out infinite; }
+    .card-b { transform-origin: 395px 170px; animation: floatB 5.5s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .card-a, .card-b { animation: none; }
+    }
+  </style>
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#16A8F5"/>
+      <stop offset="100%" stop-color="#BAF7FF"/>
+    </linearGradient>
+    <radialGradient id="sunGrad" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFFBC2"/>
+      <stop offset="50%" stop-color="#FFD348"/>
+      <stop offset="100%" stop-color="#FF9C19"/>
+    </radialGradient>
+    <linearGradient id="mtnBack" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#95E4FF"/>
+      <stop offset="50%" stop-color="#098AF8"/>
+      <stop offset="100%" stop-color="#0041BE"/>
+    </linearGradient>
+    <linearGradient id="mtnFront" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5AD5FC"/>
+      <stop offset="50%" stop-color="#0571E9"/>
+      <stop offset="100%" stop-color="#0353C9"/>
+    </linearGradient>
+    <linearGradient id="badgeGreen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#BAFFD5"/>
+      <stop offset="100%" stop-color="#68EACB"/>
+    </linearGradient>
+    <filter id="card3d" x="-15%" y="-15%" width="135%" height="145%">
+      <feDropShadow dx="0" dy="14" stdDeviation="14" flood-color="#021842" flood-opacity="0.4"/>
+    </filter>
+  </defs>
+
+  <!-- Large Glossy 3D Image Card (2.4 MB) -->
+  <g class="card-a" filter="url(#card3d)">
+    <rect x="42" y="42" width="224" height="184" rx="24" fill="url(#skyGrad)" stroke="#F8FBFF" stroke-width="9"/>
+    <circle cx="204" cy="94" r="24" fill="url(#sunGrad)"/>
+    <path d="M47 221L47 182L134 92L261 221H47Z" fill="url(#mtnBack)"/>
+    <path d="M108 221L182 126L261 206V221H108Z" fill="url(#mtnFront)"/>
+    <rect x="58" y="180" width="84" height="28" rx="14" fill="#FFFFFF"/>
+    <text x="100" y="199" text-anchor="middle" fill="#101B40" font-family="system-ui, sans-serif" font-size="14" font-weight="800">2.4 MB</text>
+  </g>
+
+  <!-- Glossy Curved Turquoise Arrow -->
+  <path d="M236 144C264 128 292 128 318 144" stroke="#50F6D5" stroke-width="10" stroke-linecap="round"/>
+  <path d="M304 126L324 146L298 156" stroke="#50F6D5" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Smaller Glossy 3D Image Card (184 KB) -->
+  <g class="card-b" filter="url(#card3d)">
+    <rect x="308" y="84" width="184" height="150" rx="20" fill="url(#skyGrad)" stroke="#F8FBFF" stroke-width="8"/>
+    <circle cx="442" cy="126" r="19" fill="url(#sunGrad)"/>
+    <path d="M312 230L312 198L382 126L488 230H312Z" fill="url(#mtnBack)"/>
+    <path d="M362 230L422 154L488 218V230H362Z" fill="url(#mtnFront)"/>
+    <rect x="394" y="196" width="82" height="26" rx="13" fill="#FFFFFF"/>
+    <text x="435" y="213" text-anchor="middle" fill="#101B40" font-family="system-ui, sans-serif" font-size="13" font-weight="800">184 KB</text>
+  </g>
+
+  <!-- Green Compression Percentage Badge -->
+  <rect x="358" y="26" width="142" height="34" rx="17" fill="url(#badgeGreen)"/>
+  <text x="429" y="48" text-anchor="middle" fill="#083C42" font-family="system-ui, sans-serif" font-size="14" font-weight="800">↓ 92% Smaller*</text>
+</svg>
