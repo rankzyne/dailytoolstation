@@ -1,6 +1,11 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  getAiServiceUrl,
+  removeBackgroundInBrowser,
+  shouldTryAiService,
+} from '@/lib/browserAiFallback';
 import { PDFDocument } from 'pdf-lib';
 import {
   Download,
@@ -169,16 +174,28 @@ export function PassportPhotoStudio({ initialFile, onResetAll }: Props) {
     abortRef.current = controller;
 
     try {
-      const formData = new FormData();
-      formData.append('file', initialFile, initialFile.name);
-      const aiUrl = process.env.NEXT_PUBLIC_AI_SERVICE_URL || 'http://127.0.0.1:8000';
-      const res = await fetch(`${aiUrl}/remove-bg`, {
-        method: 'POST',
-        body: formData,
-        signal: controller.signal,
-      });
-      if (!res.ok) throw new Error('Background removal service unavailable.');
-      const blob = await res.blob();
+      let blob: Blob | null = null;
+      if (shouldTryAiService()) {
+        try {
+          const formData = new FormData();
+          formData.append('file', initialFile, initialFile.name);
+          const aiUrl = getAiServiceUrl();
+          const res = await fetch(`${aiUrl}/remove-bg`, {
+            method: 'POST',
+            body: formData,
+            signal: controller.signal,
+          });
+          if (res.ok) {
+            blob = await res.blob();
+          }
+        } catch (err) {
+          if (err instanceof DOMException && err.name === 'AbortError') throw err;
+        }
+      }
+
+      if (!blob) {
+        blob = await removeBackgroundInBrowser(initialFile);
+      }
       const url = URL.createObjectURL(blob);
       const img = new window.Image();
       img.onload = () => {

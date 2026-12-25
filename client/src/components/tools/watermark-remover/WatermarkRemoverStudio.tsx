@@ -2,6 +2,11 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
+  getAiServiceUrl,
+  inpaintInBrowser,
+  shouldTryAiService,
+} from '@/lib/browserAiFallback';
+import {
   Brush,
   Square,
   Eraser,
@@ -281,33 +286,46 @@ export function WatermarkRemoverStudio({ initialFile, onResetAll }: Props) {
       const maskBlob = await new Promise<Blob | null>((r) => binMaskCanvas.toBlob(r, 'image/png'));
       if (!imgBlob || !maskBlob) throw new Error('Failed to prepare image or mask.');
 
-      const formData = new FormData();
-      formData.append('image', imgBlob, 'image.png');
-      formData.append('mask', maskBlob, 'mask.png');
+      let usedRemote = false;
+      if (shouldTryAiService()) {
+        try {
+          const formData = new FormData();
+          formData.append('image', imgBlob, 'image.png');
+          formData.append('mask', maskBlob, 'mask.png');
 
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 30000);
-      const aiUrl = process.env.NEXT_PUBLIC_AI_SERVICE_URL || 'http://127.0.0.1:8000';
-      const res = await fetch(`${aiUrl}/inpaint`, {
-        method: 'POST',
-        body: formData,
-        signal: controller.signal,
-      });
-      clearTimeout(timer);
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 30000);
+          const aiUrl = getAiServiceUrl();
+          const res = await fetch(`${aiUrl}/inpaint`, {
+            method: 'POST',
+            body: formData,
+            signal: controller.signal,
+          });
+          clearTimeout(timer);
 
-      if (!res.ok) throw new Error(`Inpainting service returned ${res.status}`);
+          if (res.ok) {
+            const outBlob = await res.blob();
+            const outUrl = URL.createObjectURL(outBlob);
+            const outImg = new window.Image();
+            await new Promise<void>((resolve, reject) => {
+              outImg.onload = () => resolve();
+              outImg.onerror = () => reject(new Error('Failed to decode restored image.'));
+              outImg.src = outUrl;
+            });
+            wCtx.clearRect(0, 0, w, h);
+            wCtx.drawImage(outImg, 0, 0, w, h);
+            URL.revokeObjectURL(outUrl);
+            usedRemote = true;
+          }
+        } catch {
+          // Fall back to browser-side inpainting below
+        }
+      }
 
-      const outBlob = await res.blob();
-      const outUrl = URL.createObjectURL(outBlob);
-      const outImg = new window.Image();
-      await new Promise<void>((resolve, reject) => {
-        outImg.onload = () => resolve();
-        outImg.onerror = () => reject(new Error('Failed to decode restored image.'));
-        outImg.src = outUrl;
-      });
-      wCtx.clearRect(0, 0, w, h);
-      wCtx.drawImage(outImg, 0, 0, w, h);
-      URL.revokeObjectURL(outUrl);
+      if (!usedRemote) {
+        inpaintInBrowser(work, binMaskCanvas);
+      }
+
       mCtx.clearRect(0, 0, w, h);
 
       const nextImgData = wCtx.getImageData(0, 0, w, h);

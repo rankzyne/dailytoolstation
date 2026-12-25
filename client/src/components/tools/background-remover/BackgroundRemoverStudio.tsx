@@ -2,6 +2,11 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  getAiServiceUrl,
+  removeBackgroundInBrowser,
+  shouldTryAiService,
+} from '@/lib/browserAiFallback';
+import {
   Cpu,
   Eraser,
   Paintbrush,
@@ -118,25 +123,32 @@ export function BackgroundRemoverStudio({ initialFiles, onResetAll }: Props) {
           }
         }
 
-        const formData = new FormData();
-        formData.append('file', uploadBlob, file.name);
+        let resultBlob: Blob | null = null;
 
-        const aiUrl = process.env.NEXT_PUBLIC_AI_SERVICE_URL || 'http://127.0.0.1:8000';
-        const res = await fetch(`${aiUrl}/remove-bg`, {
-          method: 'POST',
-          body: formData,
-          signal: controller.signal,
-        });
+        if (shouldTryAiService()) {
+          try {
+            const formData = new FormData();
+            formData.append('file', uploadBlob, file.name);
+            const aiUrl = getAiServiceUrl();
+            const res = await fetch(`${aiUrl}/remove-bg`, {
+              method: 'POST',
+              body: formData,
+              signal: controller.signal,
+            });
+            if (res.ok) {
+              resultBlob = await res.blob();
+            }
+          } catch (err) {
+            if (err instanceof DOMException && err.name === 'AbortError') throw err;
+          }
+        }
 
         clearTimeout(timeoutId);
         activeJobsRef.current.delete(itemId);
 
-        if (!res.ok) {
-          const errText = await res.text().catch(() => '');
-          throw new Error(errText || `Server returned ${res.status}`);
+        if (!resultBlob) {
+          resultBlob = await removeBackgroundInBrowser(uploadBlob);
         }
-
-        const resultBlob = await res.blob();
         const fgUrl = URL.createObjectURL(resultBlob);
         const fgImg = new window.Image();
         fgImg.onload = () => {
