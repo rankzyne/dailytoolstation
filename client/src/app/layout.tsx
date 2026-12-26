@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Script from 'next/script';
 import { Inter, Plus_Jakarta_Sans } from 'next/font/google';
 import { SITE_NAME, SITE_URL, SITE_TAGLINE, SITE_DESCRIPTION } from '@/config/site';
+import { AdSenseUnit } from '@/components/common/AdSenseUnit';
 import './globals.css';
 
 const inter = Inter({
@@ -80,6 +81,7 @@ export default function RootLayout({
           `}
         </Script>
         {children}
+        <AdSenseUnit />
       </body>
     </html>
   );
